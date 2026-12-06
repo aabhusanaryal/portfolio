@@ -92,6 +92,15 @@ const boot = {
       </article>
     </div>
 
+    <script is:inline define:vars={{ sec: start.section, role: start.role ?? 0 }}>
+      // land on the requested page before first paint: no visible jump from the top
+      (function () {
+        var log = document.getElementById('log');
+        var el = sec === 'experience' ? log.querySelector('.job[data-i="' + role + '"]') : log.querySelector('[data-sec="' + sec + '"]');
+        if (el && el.offsetTop) log.scrollTop = el.offsetTop - log.offsetTop;
+      })();
+    </script>
+
     <div class="promptbar">
       <div class="out" id="out" role="status" hidden>
         <p class="out-cmd" id="out-cmd"></p>
@@ -129,3 +138,7 @@ const boot = {
 </div>
 
 <script type="application/json" id="boot" set:html={JSON.stringify(boot).replace(/</g, "\\u003c")} />
+
+<script>
+  import '../lib/session/index';
+</script>
