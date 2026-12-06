@@ -1,0 +1,131 @@
+---
+// The whole session: terminal (header, scroll log, prompt) and the stage. All text is real DOM.
+// Behaviour lives in src/lib/session/*. This file only renders.
+import { headline, paragraphs, email, portraits } from '../content/whoami';
+import { roles } from '../content/experience';
+import { accounts, grandTotal } from '../content/github';
+import { shapes } from '../content/shapes';
+import { listed } from '../content/commands';
+import { themes, themeNames, defaultTheme } from '../content/themes';
+
+interface Props {
+  start: { section: string; role?: number };   // which page the visitor lands on
+  notFound?: string;                            // unknown path: shown as prompt output
+}
+const { start, notFound } = Astro.props;
+const cur = themes[defaultTheme]!;
+
+const boot = {
+  start,
+  notFound: notFound ?? null,
+  portraits: [portraits.kid, portraits.now],
+  shapes,
+  roles: roles.map((r) => ({ slug: r.slug, logo: r.logo, stack: r.stackShapes })),
+  accounts: accounts.map((a) => ({ user: a.user, days: a.days })),
+  commands: listed.map((c) => ({ name: c.name, description: c.description })),
+  themes,
+};
+---
+<div class="tty" id="tty">
+  <section class="terminal" aria-label="Terminal">
+    <header class="bar">
+      <span>aabhusan@tty: ~<span id="path">/{start.section}</span></span>
+      <span class="bar-right">
+        <span id="counter" aria-live="polite"></span>
+        <button type="button" class="themebtn" id="theme-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="theme-list" aria-label={`theme: ${defaultTheme}. change theme`}>
+          <span class="swatch" id="theme-swatch" aria-hidden="true">{cur.pal.map((c) => <span style={`color:${c}`}>█</span>)}</span>
+          <span class="themebtn-name" id="theme-name">{defaultTheme}</span>
+        </button>
+      </span>
+      <div class="themes" id="theme-list" role="listbox" aria-label="Themes" hidden>
+        {themeNames.map((n) => {
+          const t = themes[n]!;
+          return (
+            <div class="theme-row" role="option" aria-selected="false" data-theme={n} style={`background:${t.bg};box-shadow:inset 0 0 0 1px ${t.line}`}>
+              <span class="theme-row-name" style={`color:${t.accent}`}><span class="theme-mark">{n === defaultTheme ? '>' : ' '}</span> {n}</span>
+              <span class="swatch" aria-hidden="true">{t.pal.map((c) => <span style={`color:${c}`}>█</span>)}</span>
+            </div>
+          );
+        })}
+      </div>
+    </header>
+
+    <div class="log" id="log">
+      <article class="page" data-sec="whoami" id="whoami">
+        <p class="cmd">$ /whoami</p>
+        <h1 class="heading">{headline}</h1>
+        {paragraphs.map((p) => <p class="p" data-age={p.age}>{p.text}</p>)}
+        {email && <p>say hello: <a href={`mailto:${email}`}>{email}</a></p>}
+        <p class="next" aria-hidden="true">↓ /experience</p>
+      </article>
+
+      {roles.map((r, i) => (
+        <article class="page job" data-sec="experience" data-i={i} data-slug={r.slug} id={`experience-${r.slug}`}>
+          {i === 0 && <p class="cmd">$ /experience</p>}
+          {r.dates && <p class="meta">{r.dates}</p>}
+          <h2 class="heading">{r.company}{r.title && <><br />{r.title}</>}</h2>
+          {r.timeline && (
+            <div class="tl">
+              {r.timeline.map((t) => <p><span>{t.title}</span><span>{t.dates}</span></p>)}
+            </div>
+          )}
+          <ul>{r.bullets.map((b) => <li set:html={b} />)}</ul>
+          {r.stack && <p class="stackline">stack: {r.stack}</p>}
+          {i === roles.length - 1 && <p class="next" aria-hidden="true">↓ /github</p>}
+        </article>
+      ))}
+
+      <article class="page gh" data-sec="github" id="github">
+        <p class="cmd">$ /github</p>
+        <h2 class="heading">{grandTotal} contributions in the last year, across two accounts</h2>
+        {accounts.map((a) => (
+          <div class="acct">
+            <p class="acct-head"><a href={a.url}>{a.user}</a><span>{a.role}</span></p>
+            <dl>
+              <div><dt>total</dt><dd>{a.stats.total}</dd></div>
+              <div><dt>busiest day</dt><dd>{a.stats.busiest}</dd></div>
+              <div><dt>active days</dt><dd>{a.stats.active}</dd></div>
+              <div><dt>longest streak</dt><dd>{a.stats.longest}</dd></div>
+            </dl>
+          </div>
+        ))}
+      </article>
+    </div>
+
+    <div class="promptbar">
+      <div class="out" id="out" role="status" hidden>
+        <p class="out-cmd" id="out-cmd"></p>
+        <p class="out-text" id="out-text"></p>
+      </div>
+      <div class="menu" id="cmd-menu" role="listbox" aria-label="Commands" hidden></div>
+      <label class="prompt-line">
+        <span class="caret" aria-hidden="true">&gt;</span>
+        <span class="sr-only">command</span>
+        <input class="prompt" id="prompt" type="text" autocomplete="off" spellcheck="false" placeholder="type /" aria-autocomplete="list" />
+      </label>
+    </div>
+  </section>
+
+  <div class="stage" aria-hidden="false">
+    <div class="layer" data-layer="whoami">
+      <canvas id="cv-whoami" aria-hidden="true"></canvas>
+    </div>
+    <div class="layer" data-layer="experience">
+      <canvas id="cv-experience" aria-hidden="true"></canvas>
+      <p class="shape-label" id="shape-label" aria-hidden="true"></p>
+    </div>
+    <div class="layer" data-layer="github">
+      <div class="cities">
+        {accounts.map((a, i) => (
+          <div class="city">
+            <canvas id={`cv-city-${i}`} role="img" aria-label={`${a.user}: ${a.total} contributions over the last year`}></canvas>
+            <p class="city-label">{a.user} <span>· {a.role}</span></p>
+            <div class="tip" id={`tip-${i}`} aria-hidden="true"><p></p><p></p></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="boot" set:html={JSON.stringify(boot).replace(/</g, "\\u003c")} />

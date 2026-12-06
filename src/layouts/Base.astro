@@ -1,0 +1,34 @@
+---
+import '../styles/global.css';
+import { themes, defaultTheme, themeVars } from '../content/themes';
+
+interface Props { title: string; description: string; path: string }
+const { title, description, path } = Astro.props;
+const canonical = new URL(path, Astro.site).href;
+const t = themes[defaultTheme]!;
+const vars = Object.entries(themeVars(t)).map(([k, v]) => `${k}:${v}`).join(';');
+// the saved theme is applied before first paint so there is no flash of dusk
+const themeBoot = `(function(){var T=${JSON.stringify(Object.fromEntries(Object.entries(themes).map(([n, x]) => [n, themeVars(x)])))};
+try{var n=localStorage.getItem('tty-theme');if(T[n]){var s=document.documentElement.style;for(var k in T[n])s.setProperty(k,T[n][k]);document.documentElement.dataset.theme=n;}}catch(e){}
+document.documentElement.setAttribute('data-js','');})();`;
+---
+<!doctype html>
+<html lang="en" style={vars} data-theme={defaultTheme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content={t.bg} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <script is:inline set:html={themeBoot} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

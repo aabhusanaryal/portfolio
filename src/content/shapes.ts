@@ -1,0 +1,20 @@
+// Shapes the experience stage can morph between. `draw` shapes are rendered in code by the letterfield.
+export const shapes: { name: string; url?: string; draw?: string }[] = [
+  { name: 'intuji', url: '/shapes/intuji.svg' },
+  { name: 'leapfrog', url: '/shapes/leapfrog.svg' },
+  { name: '108 capital', url: '/shapes/108capital.png' },
+  { name: 'hostman', url: '/shapes/hostman.png' },
+  { name: 'coffee', draw: 'cup' },
+  { name: 'laravel', url: '/shapes/laravel.svg' },
+  { name: 'postgresql', url: '/shapes/postgresql.svg' },
+  { name: 'docker', url: '/shapes/docker.svg' },
+  { name: 'azure', url: '/shapes/microsoftazure.svg' },
+  { name: 'next.js', url: '/shapes/nextdotjs.svg' },
+  { name: 'react', url: '/shapes/react.svg' },
+  { name: 'typescript', url: '/shapes/typescript.svg' },
+  { name: 'shopify', url: '/shapes/shopify.svg' },
+  { name: 'prisma', url: '/shapes/prisma.svg' },
+  { name: 'node', url: '/shapes/nodedotjs.svg' },
+  { name: 'nest.js', url: '/shapes/nestjs.svg' },
+  { name: 'supabase', url: '/shapes/supabase.svg' },
+];

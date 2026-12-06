@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import Session from '../components/Session.astro';
+import { views } from '../content/routes';
+
+export function getStaticPaths() {
+  return views.map((v) => ({ params: { path: v.path === '/' ? undefined : v.path.slice(1) }, props: { view: v } }));
+}
+const { view } = Astro.props;
+---
+<Base title={view.title} description={view.description} path={view.path === '/' ? '/' : view.path}>
+  <Session start={{ section: view.section, role: view.role }} />
+</Base>

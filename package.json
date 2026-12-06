@@ -1,0 +1,21 @@
+{
+  "name": "portfolio-tty",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "fetch:contributions": "node scripts/fetch-contributions.ts",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.11",
+    "typescript": "^6.0.3"
+  }
+}

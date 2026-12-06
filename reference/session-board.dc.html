@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>tty session: whoami, experience, github</title>
+<script src="./support.js"></script>
+<script src="/_blob/e25bc5728140dcb86c51453873848cc8"></script>
+<script src="/_blob/b6fe409781259022da8bacb1b1e8deca"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&amp;family=IBM+Plex+Sans+Devanagari:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.snap{scroll-snap-type:y mandatory;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.page{scroll-snap-align:start;scroll-snap-stop:always;min-height:100%;box-sizing:border-box;padding:28px 32px;display:flex;flex-direction:column;gap:14px}
+.page ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.page li::before{content:'- ';color:var(--muted)}
+.cmd{margin:0;color:var(--accent)}
+.next{margin:auto 0 0;padding-top:12px;font-size:12px;color:var(--muted)}
+.p{margin:0;transition:color 160ms ease;cursor:default}
+@media (hover:hover) and (pointer:fine){.p:hover{color:var(--accent)}}
+.prompt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.prompt::placeholder{color:var(--muted)}
+.layer{position:absolute;inset:0;transition:opacity 280ms ease,transform 320ms cubic-bezier(.23,1,.32,1)}
+.tip{transition:opacity 120ms ease}
+.gh dt{font-size:12px;color:var(--muted)}.gh dd{margin:0}
+@media (prefers-reduced-motion:reduce){.p,.layer,.tip{transition:none}}
+.themebtn{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 10px;margin-right:-10px;background:transparent;border:1px solid transparent;border-radius:2px;font:500 12px 'IBM Plex Mono',monospace;color:var(--muted);cursor:pointer;transition:transform 160ms cubic-bezier(.23,1,.32,1),border-color 160ms ease}
+@media (hover:hover) and (pointer:fine){.themebtn:hover{border-color:var(--line)}}
+.themebtn:active{transform:scale(.97)}
+.themebtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.themes{position:absolute;right:14px;top:calc(100% + 6px);z-index:5;width:248px;padding:6px;display:flex;flex-direction:column;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:2px;transform-origin:top right;transition:opacity 150ms cubic-bezier(.23,1,.32,1),transform 150ms cubic-bezier(.23,1,.32,1)}
+@starting-style{.themes{opacity:0;transform:scale(.97)}}
+@media (prefers-reduced-motion:reduce){.themebtn,.themes{transition:none}}
+.tl{display:flex;flex-direction:column;border-left:1px solid var(--line);padding-left:14px;gap:6px;font-size:13px}
+.tl p{margin:0;display:flex;justify-content:space-between;gap:12px;position:relative;color:var(--muted)}
+.tl p:first-child{color:var(--text)}
+.tl p::before{content:'';position:absolute;left:-18px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.tl p:first-child::before{background:var(--accent)}
+.page a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</helmet>
+<div ref="{{setRoot}}" tabIndex="-1" onKeyDown="{{onRootKey}}" style="{{rootStyle}}">
+<section aria-label="Terminal" style="width: 560px; flex-shrink: 0; box-sizing: border-box; display: flex; flex-direction: column; border-right: 1px solid var(--line)">
+<header style="position: relative; display: flex; justify-content: space-between; align-items: center; padding: 12px 24px 12px 32px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line)">
+<span>aabhusan@tty: ~{{path}}</span>
+<span style="display: flex; align-items: center; gap: 12px">
+<span>{{counter}}</span>
+<button type="button" class="themebtn" ref="{{setThemeBtn}}" onClick="{{toggleThemes}}" onKeyDown="{{onThemeKey}}" onBlur="{{onThemeBlur}}" aria-haspopup="listbox" aria-expanded="{{themesOpenStr}}" aria-label="{{themeAria}}">
+<span aria-hidden="true" style="display: flex"><sc-for list="{{curSwatch}}" as="c" hint-placeholder-count="5"><span style="{{c.style}}">█</span></sc-for></span>
+<span style="color: var(--accent)">{{themeName}}</span>
+</button>
+</span>
+<sc-if value="{{themesOpen}}" hint-placeholder-val="{{false}}">
+<div role="listbox" class="themes" aria-label="Themes" onMouseLeave="{{themeRevert}}">
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="10">
+<div role="option" aria-selected="{{t.sel}}" onMouseEnter="{{t.preview}}" onMouseDown="{{t.pick}}" style="{{t.style}}">
+<span style="{{t.nameStyle}}">{{t.mark}} {{t.name}}</span>
+<span aria-hidden="true" style="display: flex; letter-spacing: -1px"><sc-for list="{{t.sw}}" as="c" hint-placeholder-count="5"><span style="{{c.style}}">█</span></sc-for></span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</header>
+<div class="snap" ref="{{setLog}}" onScroll="{{onScroll}}" style="flex: 1; overflow-y: auto; min-height: 0">
+<article class="page" data-sec="whoami">
+<p class="cmd">$ /whoami</p>
+<h1 style="margin: 0; font-size: 22px; line-height: 1.3; font-weight: 500; color: var(--ink)">i'm aabhusan, a software engineer who never stopped fiddling.</h1>
+<p class="p" data-age="0" onMouseEnter="{{hover}}" style="margin: 0">it started with crafts. in grade 7 i built a hydraulic dozer out of syringes, and a ball game in macromedia flash. a national newspaper ran a story on both. its last line says i want to be a software engineer.</p>
+<p class="p" data-age="0.15" onMouseEnter="{{hover}}" style="margin: 0">then it was computers. i broke my operating system more times than i can count, usually by changing a config to see what it did. fixing it was how i learned.</p>
+<p class="p" data-age="0.5" onMouseEnter="{{hover}}" style="margin: 0">that took me to pulchowk campus for computer engineering. during the covid lockdown a friend and i built a covid tracker for nepal in flask. codecademy's ceo mentioned it in their ten-year letter. around then i also brought hostman its first 120 users, from reddit.</p>
+<p class="p" data-age="1" onMouseEnter="{{hover}}" style="margin: 0">today i'm a senior software engineer at intuji. i lead client projects, mostly in laravel, postgres and node, with next.js and react on the front.</p>
+<p class="p" data-age="1" onMouseEnter="{{hover}}" style="margin: 0">most of my code is written with ai now. what to build, and what to throw away, is still my call. i think engineering comes from within. you have to be a curious soul.</p>
+<p style="margin: 0">say hello: <a href="mailto:aabhusan@ary.al" style="color: var(--accent)">aabhusan@ary.al</a></p>
+<p class="next" aria-hidden="true">↓ /experience</p>
+</article>
+<article class="page job" data-sec="experience" data-i="0">
+<p class="cmd">$ /experience</p>
+<h2 style="margin: 0; font-size: 22px; line-height: 1.3; font-weight: 500; color: var(--ink)">intuji</h2>
+<div class="tl">
+<p><span>senior software engineer</span><span>jul 2026 – now</span></p>
+<p><span>software engineer, backend &amp; ai</span><span>mar 2025 – jul 2026</span></p>
+</div>
+<ul>
+<li>i lead client projects from the first call to production.</li>
+<li>built an etl pipeline for australian healthcare data. it anonymises patients at the source, so 1.6m records reach dev and staging shaped like production and safe to use.</li>
+<li>full-stack on a b2b ordering platform for a major australian manufacturer: 1,600+ distributors, 6,000+ products, connected to their erp and freight systems.</li>
+<li>helped build intujios, the platform intuji runs itself on.</li>
+<li>built mcp servers that connect intuji's internal systems to ai assistants.</li>
+</ul>
+<p style="margin: 0; font-size: 13px; color: var(--muted)">stack: laravel · postgresql · node · nest.js · supabase · next.js · react</p>
+</article>
+<article class="page job" data-sec="experience" data-i="1">
+<p style="margin: 0; font-size: 12px; color: var(--muted)">apr – jun 2026 · freelance</p>
+<h2 style="margin: 0; font-size: 22px; line-height: 1.3; font-weight: 500; color: var(--ink)">nescafé dolce gusto thailand<br>full-stack developer</h2>
+<ul>
+<li>helped build <a href="https://www.dolce-gusto.co.th/en" style="color: var(--accent)">dolce-gusto.co.th</a>, a headless shopify store. four of us, nine weeks, a fixed launch date. it launched on the date.</li>
+<li>i built the promotions engine: buy-x-get-y, stacked discounts, once-per-customer rules, with cart totals reconciled against the payment charge.</li>
+<li>also the subscription builder, member pages, flash sales, and the thai and english versions.</li>
+</ul>
+<p style="margin: 0; font-size: 13px; color: var(--muted)">stack: next.js · react · typescript · shopify · prisma · postgresql</p>
+</article>
+<article class="page job" data-sec="experience" data-i="2">
+<p style="margin: 0; font-size: 12px; color: var(--muted)">nov 2023 – may 2024</p>
+<h2 style="margin: 0; font-size: 22px; line-height: 1.3; font-weight: 500; color: var(--ink)">108 capital<br>software developer</h2>
+<ul>
+<li>the firm ran many wallets, and many people needed to use them. sharing private keys would have put the funds at risk.</li>
+<li>i built one place to hold the keys and manage who can use which wallet, and a browser extension people sign in to. defi apps see it as an ordinary wallet.</li>
+<li>also apis over on-chain data, and research dashboards.</li>
+</ul>
+<p style="margin: 0; font-size: 13px; color: var(--muted)">stack: react · next.js</p>
+</article>
+<article class="page job" data-sec="experience" data-i="3">
+<p style="margin: 0; font-size: 12px; color: var(--muted)">mar – dec 2022</p>
+<h2 style="margin: 0; font-size: 22px; line-height: 1.3; font-weight: 500; color: var(--ink)">leapfrog technology<br>student partner</h2>
+<ul>
+<li>first cohort of a nine-month student partner program.</li>
+<li>led a tweet tracker for #60daysoflearning: a node scraper that followed participants' posts through the twitter api.</li>
+<li>our team won revampthon, the closing hackathon.</li>
+</ul>
+</article>
+<article class="page job" data-sec="experience" data-i="4">
+<p style="margin: 0; font-size: 12px; color: var(--muted)">2019 – 2020</p>
+<h2 style="margin: 0; font-size: 22px; line-height: 1.3; font-weight: 500; color: var(--ink)">hostman<br>social media marketer</h2>
+<ul>
+<li>brought in the first 120+ users in four months, from reddit.</li>
+</ul>
+<p class="next" aria-hidden="true">↓ /github</p>
+</article>
+<article class="page gh" data-sec="github">
+<p class="cmd">$ /github</p>
+<h2 style="margin: 0; font-size: 22px; line-height: 1.3; font-weight: 500; color: var(--ink)">{{grand}} contributions in the last year, across two accounts</h2>
+<sc-for list="{{accounts}}" as="acc" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line)">
+<p style="margin: 0; display: flex; justify-content: space-between; gap: 12px"><a href="{{acc.url}}" style="color: var(--accent)">{{acc.user}}</a><span style="color: var(--muted)">{{acc.role}}</span></p>
+<dl style="margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; font-size: 13px">
+<div><dt>total</dt><dd>{{acc.total}}</dd></div>
+<div><dt>busiest day</dt><dd>{{acc.busiest}}</dd></div>
+<div><dt>active days</dt><dd>{{acc.active}}</dd></div>
+<div><dt>longest streak</dt><dd>{{acc.longest}}</dd></div>
+</dl>
+</div>
+</sc-for>
+</article>
+</div>
+<div style="padding: 12px 32px 20px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px">
+<sc-if value="{{hasOut}}" hint-placeholder-val="{{false}}">
+<div role="status" style="display: flex; flex-direction: column; padding-bottom: 4px">
+<p style="margin: 0; color: var(--accent)">$ {{outCmd}}</p>
+<p style="margin: 0; white-space: pre-wrap; font-size: 14px">{{outText}}</p>
+</div>
+</sc-if>
+<sc-if value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+<div role="listbox" id="cmd-menu" aria-label="Commands" style="display: flex; flex-direction: column">
+<sc-for list="{{menu}}" as="c" hint-placeholder-count="5">
+<div role="option" aria-selected="{{c.sel}}" onMouseDown="{{c.run}}" onMouseEnter="{{c.point}}" style="{{c.style}}"><span style="width: 132px; flex-shrink: 0">{{c.name}}</span><span style="{{c.dstyle}}">{{c.desc}}</span></div>
+</sc-for>
+</div>
+</sc-if>
+<label style="display: flex; align-items: center; gap: 10px">
+<span aria-hidden="true" style="color: var(--warm)">&gt;</span>
+<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">command</span>
+<input class="prompt" ref="{{setInput}}" onKeyDown="{{onKey}}" onInput="{{onInput}}" onFocus="{{onFocus}}" onBlur="{{onBlur}}" type="text" autocomplete="off" spellcheck="false" placeholder="type /" aria-controls="{{ariaControls}}" style="flex: 1; min-height: 44px; background: transparent; border: 0; color: var(--ink); font: inherit; padding: 0">
+</label>
+</div>
+</section>
+<div style="flex: 1; position: relative; overflow: hidden">
+<div class="layer" ref="{{setWhoHost}}" style="{{whoStyle}}">
+<canvas ref="{{setWhoCv}}" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+</div>
+<div class="layer" ref="{{setExpHost}}" style="{{expStyle}}">
+<canvas ref="{{setExpCv}}" aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+<p style="position: absolute; left: 24px; bottom: 16px; margin: 0; font-size: 12px; color: var(--text)">{{shapeLabel}}</p>
+</div>
+<div class="layer" style="{{ghStyle}}">
+<div style="position: absolute; inset: 0; display: flex; flex-direction: column">
+<sc-for list="{{accounts}}" as="acc" hint-placeholder-count="2">
+<div style="flex: 1; position: relative; border-bottom: 1px solid var(--line)">
+<canvas ref="{{acc.setCv}}" role="img" aria-label="{{acc.label}}" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+<p style="position: absolute; left: 24px; top: 16px; margin: 0; font-size: 12px">{{acc.user}} <span style="color: var(--muted)">· {{acc.role}}</span></p>
+<div class="tip" style="{{acc.tipStyle}}">
+<p style="margin: 0; font-weight: 500; color: var(--ink)">{{acc.tipCount}}</p>
+<p style="margin: 0; color: var(--muted)">{{acc.tipDate}}</p>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"glyphMode":{"editor":"enum","options":["context","symbols"],"default":"context"},"githubMotion":{"editor":"enum","options":["unfold","reveal","ripple","swell"],"default":"unfold"},"$preview":{"width":1280,"height":760}}'>
+class Component extends DCLogic {
+  // one session, read like a cv: scrolling snaps page by page through whoami, the six roles, then github.
+  // each command owns a layer on the right; crossing into a new command crossfades to its layer.
+  CMDS = [['/whoami', 'who i am'], ['/experience', 'where i have worked'], ['/github', 'a year of commits'], ['/theme', 'change the colours'], ['/help', 'this list'], ['/clear', 'clear the output']];
+  THEMES = {
+    dusk:      { bg: '#0D0B16', panel: '#17121F', ink: '#F4EFE6', text: '#CFC6DA', muted: '#8A7F9C', line: '#2A2238', accent: '#FFD9B8', hot: '#FFFFFF', pal: ['#2B2350', '#5B3F9E', '#C2508E', '#FF7A59', '#FFD9B8'] },
+    sodium:    { bg: '#0A0603', panel: '#160E07', ink: '#FFF1C2', text: '#E6D3A8', muted: '#A08660', line: '#2A1A0C', accent: '#FFC23D', hot: '#FFFFFF', pal: ['#3A1204', '#9C2F00', '#FF7A00', '#FFC23D', '#FFF1C2'] },
+    seaglass:  { bg: '#061A1C', panel: '#0B2426', ink: '#F4FBEF', text: '#CFE6DD', muted: '#7FA6A0', line: '#1F4A4A', accent: '#B8F0C8', hot: '#FFFFFF', pal: ['#0F4A4A', '#1F8A8A', '#4FD1B0', '#B8F0C8', '#F4FBEF'] },
+    aurora:    { bg: '#05070C', panel: '#0C111C', ink: '#D9E8FF', text: '#B9C6DE', muted: '#7A86A0', line: '#26304A', accent: '#2EE59D', hot: '#FFFFFF', pal: ['#14324A', '#2EE59D', '#22C3E6', '#5B7CFF', '#B05BFF'] },
+    phosphor:  { bg: '#14110A', panel: '#1E1A10', ink: '#FFE7A0', text: '#E8C266', muted: '#9C7A3A', line: '#3A2E10', accent: '#FFB000', hot: '#FFFFFF', pal: ['#4A3300', '#B07A00', '#FFB000', '#FFE7A0'] },
+    heat:      { bg: '#141312', panel: '#1E1C1A', ink: '#F4EFE6', text: '#D6D0C6', muted: '#8F877D', line: '#2E2B28', accent: '#7B5CFF', hot: '#FFFFFF', pal: ['#2E2848', '#7B5CFF', '#C9B8FF', '#FFFFFF'] },
+    signal:    { bg: '#0F0F0F', panel: '#181818', ink: '#F4EFE6', text: '#D0CCC6', muted: '#8A8A8A', line: '#2A2A2A', accent: '#FF4422', hot: '#FFFFFF', pal: ['#5A2015', '#FF4422', '#FFB8A8'] },
+    blueprint: { bg: '#0E2C6E', panel: '#13377F', ink: '#FFFFFF', text: '#E6EDFA', muted: '#9FB2DA', line: '#3D5A99', accent: '#E6EDFA', hot: '#FFD24A', pal: ['#2A4A8F', '#7F9AD6', '#E6EDFA'] },
+    lime:      { bg: '#1B1D1B', panel: '#242724', ink: '#F2FFD0', text: '#D6DEC4', muted: '#8C9A70', line: '#343A2C', accent: '#C8F23A', hot: '#FFFFFF', pal: ['#3A4526', '#8FB02A', '#C8F23A', '#F2FFD0'] },
+    bone:      { bg: '#ECE8DD', panel: '#E2DDCF', ink: '#141414', text: '#2A2824', muted: '#6E695E', line: '#CFC9BA', accent: '#141414', hot: '#FF4422', pal: ['#B9B3A5', '#6E695E', '#141414'] }
+  };
+  THEME_KEYS = Object.keys(this.THEMES);
+  get T() { return this.THEMES[this.state.preview || this.state.theme] || this.THEMES.dusk; }
+  SHAPES = [
+    ['intuji', '/_blob/f147be5749255bf197136fc4d32d6e94'], ['leapfrog', '/_blob/91e965629a73a92a839b497fd134e4a6'],
+    ['laravel', '/_blob/9a14e10e0fe381a9f0e339cc8234d3e7'], ['postgresql', '/_blob/fbe9263ec03e1cf6dc92c695bf8f023b'],
+    ['docker', '/_blob/992c4c83c16d46fdf4ece8b4925b3b10'], ['azure', '/_blob/9f3f281ee5151c04507ba93a6055d0a5'],
+    ['next.js', '/_blob/e49ab55a9f04fa2cb26151d1d56f3cba'], ['react', '/_blob/c97af17e1177ce53fd1af003e5d815b4'],
+    ['typescript', '/_blob/a7c7b31b25da4236e1d3f55ee32dec8d'], ['shopify', '/_blob/cc57e5c66e5c332e04669698112c6f10'],
+    ['prisma', '/_blob/374d10520bdd2601c5643469de4ca6e8'], ['coffee', null, 'cup'], ['108 capital', '/_blob/72256b047ef6d2896e86285ed359c3a6'], ['hostman', '/_blob/ddecb769a49e3b434e09af290a8670e1'],
+    ['node', '/_blob/48a11117155b18ff8d36c5c9366238c3'], ['nest.js', '/_blob/5d5a60f4d73c089ae52092137d2a7fdc'], ['supabase', '/_blob/0cad2c074fe695de84e2c18a01634b24']
+  ];
+  JOBS = [
+    ['intuji', ['laravel', 'postgresql', 'node', 'nest.js', 'supabase', 'next.js', 'react']],
+    ['coffee', ['next.js', 'react', 'typescript', 'shopify', 'prisma']],
+    ['108 capital', ['react', 'next.js']],
+    ['leapfrog', []],
+    ['hostman', []]
+  ];
+  ACCOUNTS = [
+    { user: 'aabhusanaryal', role: 'personal', src: '/_blob/9e68d3b610a4a68032f9e77e35435792' },
+    { user: 'intuji-aabhusan', role: 'work', src: '/_blob/6e5537381c7093fbd93d89f8f2ace640' }
+  ];
+  state = { theme: this.savedTheme(), preview: null, themesOpen: false, tSel: 0, sec: 'whoami', job: 0, shape: 'intuji', fx: null, out: null, q: '', focused: false, sel: 0, data: [null, null], tips: [null, null], pinned: false };
+  setRoot = (el) => { if (el && el !== this.root) { this.root = el; } };
+  setLog = (el) => { if (el) this.logEl = el; };
+  setInput = (el) => { if (el) this.inputEl = el; };
+  setThemeBtn = (el) => { if (el) this.themeBtn = el; };
+  savedTheme() { try { const t = localStorage.getItem('tty-theme'); return this.THEMES[t] ? t : 'dusk'; } catch (e) { return 'dusk'; } }
+
+  /* ---- themes: hovering a row previews it everywhere, live; click or enter keeps it; leaving puts it back ---- */
+  paint() {
+    const T = this.T; this.painted = this.state.preview || this.state.theme;
+    [this.lfWho, this.lfExp].forEach((l) => l && l.setColors && l.setColors({ palette: T.pal, bg: T.bg, bg2: T.panel }));
+    this.cgs.forEach((g) => g && g.setColors && g.setColors({ palette: T.pal, bg: T.bg, hot: T.hot }));
+  }
+  openThemes = () => { this.setState({ themesOpen: true, tSel: this.THEME_KEYS.indexOf(this.state.theme) }); if (this.themeBtn) this.themeBtn.focus(); };
+  toggleThemes = () => { if (this.state.themesOpen) this.setState({ themesOpen: false, preview: null }); else this.openThemes(); };
+  themeRevert = () => this.setState({ preview: null });
+  pickTheme(name) {
+    try { localStorage.setItem('tty-theme', name); } catch (e) {}
+    this.setState({ theme: name, preview: null, themesOpen: false });
+  }
+  onThemeBlur = () => { if (this.state.themesOpen) this.setState({ themesOpen: false, preview: null }); };
+  onThemeKey = (e) => {
+    if (!this.state.themesOpen) { if (e.key === 'ArrowDown') { e.preventDefault(); this.openThemes(); } return; }
+    const n = this.THEME_KEYS.length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Tab') {     // keyboard moves preview instantly, no animation
+      e.preventDefault(); const i = (this.state.tSel + (e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey) ? -1 : 1) + n) % n;
+      this.setState({ tSel: i, preview: this.THEME_KEYS[i] });
+    } else if (e.key === 'Enter') { e.preventDefault(); this.pickTheme(this.THEME_KEYS[this.state.tSel]); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.setState({ themesOpen: false, preview: null }); }
+  };
+  setWhoCv = (el) => { if (el) this.whoCv = el; };
+  setExpCv = (el) => { if (el) this.expCv = el; };
+  setWhoHost = (el) => { if (el) this.whoHost = el; };
+  setExpHost = (el) => { if (el) this.expHost = el; };
+  cvs = [null, null]; cgs = [null, null];
+  setters = [0, 1].map((i) => (el) => { if (el && el !== this.cvs[i]) { this.cvs[i] = el; this.mountCity(i); } });
+
+  componentDidMount() {
+    const L = window.Letterfield, T = this.T, base = { variant: 3, mode: 1, bg: T.bg, bg2: T.panel, palette: T.pal, hoverTilt: true, textCrawl: false };
+    if (L && this.whoCv) this.lfWho = L.mount(this.whoCv, Object.assign({}, base, {
+      portraits: ['/_blob/52bb0c182e6087f1fa3cabf54bed3c68', '/_blob/63c8769f9893e6dfe992bb49dbeb2b54'],
+      box: [0.04, 0.064, 0.92, 0.8716], cell: [8, 12], fade: 1, wave: 0.35, host: this.whoHost,
+      onEffect: (n) => this.setState({ fx: n })
+    }));
+    if (L && this.expCv) {
+      this.lfExp = L.mount(this.expCv, Object.assign({}, base, {
+        autoplay: false, box: [0.08, 0.17, 0.84, 0.64], cell: [10, 15], fade: 1, wave: 0.6, morphMs: 650, host: this.expHost,
+        onEffect: (n) => this.setState({ fx: n })
+      }));
+      this.lfExp.loadShapes(this.SHAPES.map((s) => s[2] ? { draw: s[2] } : { url: s[1], pad: 0.72 })).then((ids) => {
+        this.ids = {}; this.SHAPES.forEach((s, i) => { this.ids[s[0]] = ids[i]; });
+        this.activate(0, true);
+      });
+    }
+    this.ACCOUNTS.forEach((a, i) => fetch(a.src).then((r) => r.json()).then((d) => {
+      const data = this.state.data.slice(); data[i] = d; this.setState({ data }, () => this.mountCity(i));
+    }));
+  }
+  componentDidUpdate(pp, ps) {
+    const key = this.state.preview || this.state.theme;
+    if (key !== this.painted) { this.painted = key; this.paint(); }
+    if (pp.githubMotion !== this.props.githubMotion) [0, 1].forEach((i) => { if (this.cgs[i]) { this.cgs[i].destroy(); this.cgs[i] = null; } this.mountCity(i); });
+    if (pp.glyphMode !== this.props.glyphMode && this.ids) this.activate(this.state.job, true);
+  }
+  componentWillUnmount() { clearTimeout(this.cycle); [this.lfWho, this.lfExp].concat(this.cgs).forEach((x) => x && x.destroy()); }
+  mountCity(i) {
+    const d = this.state.data[i], cv = this.cvs[i];
+    if (!d || !cv || this.cgs[i] || !window.CommitGraph) return;
+    this.cgs[i] = window.CommitGraph.mount(cv, d.days, {
+      palette: this.T.pal, bg: this.T.bg, hot: this.T.hot, interaction: ['light'], view: this.state.pinned ? '3d' : '2d', hover3d: true,
+      motion: this.props.githubMotion || 'unfold',
+      onHover: (day, x, y) => { const tips = this.state.tips.slice(); tips[i] = day ? { d: day, x, y } : null; this.setState({ tips }); }
+    });
+  }
+
+  /* ---- experience: logo, then its stack, per role ---- */
+  showShape(name, cfg) { if (this.ids && this.lfExp) { this.lfExp.show(this.ids[name], cfg); this.setState({ shape: name }); } }
+  roleText(i) {
+    const el = this.logEl && this.logEl.querySelector('.job[data-i="' + i + '"]');
+    return el ? (el.querySelector('h2').textContent + ' ' + el.querySelector('ul').textContent).replace(/\s+/g, ' ').trim() : '';
+  }
+  cfgFor(name, i, isLogo) {
+    const ctx = (this.props.glyphMode ?? 'context') === 'context';
+    if (isLogo) return ctx ? { text: this.roleText(i) } : {};
+    return ctx ? { text: name + ' </> ' } : { glyphs: name + ' </>{}' };
+  }
+  activate(i, force) {
+    if (i === this.state.job && !force) return;
+    this.setState({ job: i });
+    clearTimeout(this.cycle);
+    const [logo, stack] = this.JOBS[i];
+    this.showShape(logo, this.cfgFor(logo, i, true));
+    if (stack.length) {
+      const seq = stack.concat([logo]); let k = 0;
+      const step = () => { if (this.state.sec !== 'experience') return; this.showShape(seq[k], this.cfgFor(seq[k], i, k === seq.length - 1)); k = (k + 1) % seq.length; this.cycle = setTimeout(step, k === 0 ? 2600 : 1500); };
+      this.cycle = setTimeout(step, 2400);
+    }
+  }
+
+  /* ---- scrolling: which page is at the top decides the command ---- */
+  pages() { return this.logEl ? Array.from(this.logEl.querySelectorAll('.page')) : []; }
+  onScroll = () => {
+    if (this.raf || !this.logEl) return;
+    this.raf = requestAnimationFrame(() => {
+      this.raf = 0;
+      const top = this.logEl.getBoundingClientRect().top; let best = null, bd = 1e9;
+      this.pages().forEach((el) => { const d = Math.abs(el.getBoundingClientRect().top - top); if (d < bd) { bd = d; best = el; } });
+      if (!best) return;
+      this.enter(best.dataset.sec, best.dataset.i != null ? +best.dataset.i : 0);
+    });
+  };
+  enter(sec, job) {
+    if (sec !== this.state.sec) {
+      // leaving a command: drop its 3d pin and effects, so the next one starts clean
+      if (this.state.fx) { (this.state.sec === 'whoami' ? this.lfWho : this.lfExp)?.effect(null); }
+      this.setState({ sec, out: null });
+      if (sec === 'experience') this.activate(job, true); else clearTimeout(this.cycle);
+    } else if (sec === 'experience') this.activate(job);
+  }
+  goPage(el) { if (el && this.logEl) this.logEl.scrollTop = el.offsetTop; }   // typed or keyed: instant, no animation
+  goSec(sec) { this.goPage(this.pages().find((p) => p.dataset.sec === sec)); }
+  step(d) {
+    const ps = this.pages(), top = this.logEl ? this.logEl.scrollTop : 0;
+    let i = 0, bd = 1e9; ps.forEach((p, k) => { const dd = Math.abs(p.offsetTop - top); if (dd < bd) { bd = dd; i = k; } });
+    this.goPage(ps[Math.max(0, Math.min(ps.length - 1, i + d))]);
+  }
+  hover = (e) => { if (this.lfWho) this.lfWho.blendTo(parseFloat(e.currentTarget.dataset.age)); };
+
+  /* ---- commands ---- */
+  activeLf() { return this.state.sec === 'whoami' ? this.lfWho : this.state.sec === 'experience' ? this.lfExp : null; }
+  run(raw) {
+    const cmd = raw.trim(); if (!cmd) return;
+    const c = cmd.split(/\s+/)[0].toLowerCase();
+    if (c === '/whoami' || c === '/experience' || c === '/github') { this.setState({ out: null }); this.goSec(c.slice(1)); return; }
+    if (c === '/clear') { this.setState({ out: null }); return; }
+    if (c === '/theme') {
+      const arg = (cmd.split(/\s+/)[1] || '').toLowerCase();
+      if (!arg) { this.setState({ out: null }); this.openThemes(); return; }
+      if (this.THEMES[arg]) { this.pickTheme(arg); this.setState({ out: { cmd, text: 'theme: ' + arg + '.' } }); return; }
+      this.setState({ out: { cmd, text: 'no theme called ' + arg + '. try: ' + this.THEME_KEYS.join(' ') } }); return;
+    }
+    const fxCmd = { '/fall': 'fall', '/gravity': 'fall', '/explode': 'explode', '/3d': 'tilt' }[c];
+    let out;
+    if (fxCmd && this.state.sec === 'github') {
+      if (fxCmd === 'tilt') { this.togglePin(); out = this.state.pinned ? 'flat again.' : '3d, pinned. run it again to let go.'; }
+      else out = 'nothing to ' + (fxCmd === 'fall' ? 'drop' : 'blow up') + ' here.';
+    } else if (fxCmd) {
+      const lf = this.activeLf(), on = lf ? lf.effect(this.state.fx === fxCmd ? null : fxCmd) : null;
+      out = !on ? 'back to normal.' : on === 'fall' ? 'everything falls. run it again to bring it back.' : on === 'explode' ? 'boom. click to blast it again.' : '3d, pinned. run it again to let go.';
+    } else if (c === '/help') out = this.CMDS.map(([n, d]) => n.padEnd(14) + d).join('\n');
+    else out = c + ': command not found. type / for the list';
+    this.setState({ out: { cmd, text: out } });
+  }
+  togglePin() { const on = !this.state.pinned; this.setState({ pinned: on }); this.cgs.forEach((g) => g && g.set3D(on)); }
+  matches() { const q = this.state.q.trim().toLowerCase(); return this.CMDS.filter(([n]) => !q || n.startsWith(q.startsWith('/') ? q : '/' + q)); }
+  submit(text) { this.run(text); if (this.inputEl) this.inputEl.value = ''; this.setState({ q: '', sel: 0 }); }
+  onInput = (e) => this.setState({ q: e.currentTarget.value, sel: 0 });
+  onFocus = () => this.setState({ focused: true });
+  onBlur = () => this.setState({ focused: false });
+  onKey = (e) => {
+    const m = this.matches(), open = !this.state.q || this.state.q.startsWith('/');
+    if (open && m.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Tab')) {   // menu: move the selection, no animation
+      e.preventDefault(); const d = e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey) ? -1 : 1;
+      this.setState({ sel: (this.state.sel + d + m.length) % m.length }); return;
+    }
+    if (e.key === 'Enter') {
+      const typed = e.currentTarget.value.trim(), pick = m[Math.min(this.state.sel, m.length - 1)];
+      this.submit(open && pick && typed !== pick[0] && (!typed || m.length) ? pick[0] : typed);
+    } else if (e.key === 'Escape' && this.root) { this.root.focus(); }
+  };
+  onRootKey = (e) => {
+    if (e.target !== this.root || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'j' || e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); this.step(1); return; }
+    if (e.key === 'k' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); this.step(-1); return; }
+    if (e.key === '/' && this.inputEl) { e.preventDefault(); this.inputEl.focus(); return; }
+    if (e.key === 't') { e.preventDefault(); this.openThemes(); return; }
+    // easter eggs, never listed
+    if (this.state.sec === 'github') { if (e.key === '3') this.togglePin(); else if (e.key === 'Escape' && this.state.pinned) this.togglePin(); return; }
+    const keyFx = { g: 'fall', x: 'explode', '3': 'tilt' }[e.key], lf = this.activeLf();
+    if (keyFx && lf) lf.effect(this.state.fx === keyFx ? null : keyFx);
+    else if (e.key === 'Escape' && lf && this.state.fx) lf.effect(null);
+  };
+
+  fmt(date) { return new Date(date + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).toLowerCase(); }
+  renderVals() {
+    const s = this.state, sec = s.sec, plural = (n, w) => n.toLocaleString('en') + ' ' + w + (n === 1 ? '' : 's');
+    const layer = (on) => `opacity: ${on ? 1 : 0}; transform: scale(${on ? 1 : 0.985}); pointer-events: ${on ? 'auto' : 'none'}`;
+    let grand = 0;
+    const accounts = this.ACCOUNTS.map((a, i) => {
+      const d = s.data[i], tip = s.tips[i]; let st = null;
+      if (d) {
+        let longest = 0, run = 0, best = d.days[0];
+        d.days.forEach((x) => { run = x.count ? run + 1 : 0; longest = Math.max(longest, run); if (x.count > best.count) best = x; });
+        st = { total: d.total, best, longest, active: d.days.filter((x) => x.count).length, n: d.days.length }; grand += d.total;
+      }
+      return {
+        user: a.user, role: a.role, url: 'https://github.com/' + a.user, setCv: this.setters[i],
+        total: st ? st.total.toLocaleString('en') : '…', busiest: st ? st.best.count + ', ' + this.fmt(st.best.date) : '…',
+        active: st ? st.active + ' of ' + st.n : '…', longest: st ? plural(st.longest, 'day') : '…',
+        label: st ? a.user + ': ' + st.total + ' contributions over the last year' : a.user + ' commit graph',
+        tipStyle: `position: absolute; pointer-events: none; padding: 6px 10px; font-size: 12px; line-height: 1.4; background: var(--panel); border: 1px solid var(--line); border-radius: 2px; transform: translate(-50%, -100%); white-space: nowrap; left: ${tip ? tip.x : 0}px; top: ${tip ? tip.y - 8 : 0}px; opacity: ${tip ? 1 : 0}`,
+        tipCount: tip ? plural(tip.d.count, 'contribution') : '', tipDate: tip ? this.fmt(tip.d.date) : ''
+      };
+    });
+    const m = this.matches(), sel = Math.min(s.sel, Math.max(0, m.length - 1));
+    const open = s.focused && (!s.q || s.q.startsWith('/')) && m.length > 0;
+    const T = this.T, tSel = s.themesOpen ? s.tSel : -1;
+    if ((s.preview || s.theme) !== this.painted) Promise.resolve().then(() => this.paint());   // shaders follow the theme even if no update hook fires
+    const sw = (pal) => pal.map((c) => ({ style: 'color: ' + c }));
+    const themeVals = {
+      rootStyle: "outline: none; width: 1280px; height: 760px; display: flex; background: var(--bg); color: var(--text); font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 15px; line-height: 1.6; overflow: hidden; --bg: " + T.bg + '; --panel: ' + T.panel + '; --ink: ' + T.ink + '; --text: ' + T.text + '; --muted: ' + T.muted + '; --line: ' + T.line + '; --accent: ' + T.accent + '; --warm: ' + T.pal[Math.max(0, T.pal.length - 2)],
+      setThemeBtn: this.setThemeBtn, toggleThemes: this.toggleThemes, onThemeKey: this.onThemeKey, onThemeBlur: this.onThemeBlur, themeRevert: this.themeRevert,
+      themesOpen: s.themesOpen, themesOpenStr: String(s.themesOpen), themeName: s.preview || s.theme, curSwatch: sw(T.pal),
+      themeAria: 'theme: ' + s.theme + '. change theme',
+      themes: this.THEME_KEYS.map((k, i) => { const t = this.THEMES[k], on = i === tSel, cur = k === s.theme; return {
+        name: k, mark: cur ? '>' : '\u00a0', sel: String(on), sw: sw(t.pal),
+        preview: () => this.setState({ tSel: i, preview: k }), pick: (e) => { e.preventDefault(); this.pickTheme(k); },
+        style: `display: flex; align-items: center; justify-content: space-between; min-height: 32px; padding: 0 10px; border-radius: 2px; cursor: pointer; background: ${t.bg}; box-shadow: inset 0 0 0 1px ${on ? t.accent : t.line}`,
+        nameStyle: `color: ${t.accent}; font-weight: 500`
+      }; })
+    };
+    return {
+      ...themeVals,
+      setRoot: this.setRoot, setLog: this.setLog, setInput: this.setInput, setWhoCv: this.setWhoCv, setExpCv: this.setExpCv,
+      setWhoHost: this.setWhoHost, setExpHost: this.setExpHost, onScroll: this.onScroll, onRootKey: this.onRootKey,
+      onKey: this.onKey, onInput: this.onInput, onFocus: this.onFocus, onBlur: this.onBlur, hover: this.hover,
+      path: '/' + sec,
+      counter: sec === 'experience' ? String(s.job + 1).padStart(2, '0') + ' / ' + String(this.JOBS.length).padStart(2, '0') : '',
+      whoStyle: layer(sec === 'whoami'), expStyle: layer(sec === 'experience'), ghStyle: layer(sec === 'github'),
+      shapeLabel: s.shape,
+      accounts, grand: grand.toLocaleString('en'),
+      hasOut: !!s.out, outCmd: s.out ? s.out.cmd : '', outText: s.out ? s.out.text : '',
+      menuOpen: open, ariaControls: open ? 'cmd-menu' : null,
+      menu: m.map(([name, desc], i) => ({ name, desc, sel: String(i === sel),
+        run: (e) => { e.preventDefault(); this.submit(name); }, point: () => this.setState({ sel: i }),
+        style: `display: flex; align-items: center; min-height: 28px; padding: 0 8px; margin: 0 -8px; font-size: 14px; cursor: pointer; background: ${i === sel ? 'var(--accent)' : 'transparent'}; color: ${i === sel ? 'var(--bg)' : 'var(--text)'}`,
+        dstyle: `color: ${i === sel ? 'var(--bg)' : 'var(--muted)'}; opacity: ${i === sel ? 0.7 : 1}` }))
+    };
+  }
+}
+</script>
+</body>
+</html>
