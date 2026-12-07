@@ -57,6 +57,13 @@ desk.addEventListener('pointerdown', (e) => {
 const wifi = document.getElementById('wifi')!;
 wifi.addEventListener('click', () => balloon(`${wifi.querySelector('svg')!.outerHTML}Wireless Network Connection`, "Connected to: Neighbour's WiFi<br>Speed: 1.0 Mbps<br>Signal Strength: Very Low"));
 
+/* ---------- e-mail links in the terminal open the New Message window (modified clicks still go straight to mailto) ---------- */
+termEl.addEventListener('click', (e) => {
+  const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="mailto:"]');
+  if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault(); openItem('mail', a);
+});
+
 /* ---------- clock ---------- */
 const clock = document.getElementById('clock')!;
 const tick = () => { clock.textContent = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); };

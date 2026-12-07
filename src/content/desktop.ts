@@ -4,6 +4,7 @@
 export type ItemKind =
   | 'terminal'      // the session; can be minimised, never closed
   | 'computer'      // My Computer explorer
+  | 'mail'          // a New Message window; Send hands the draft to the visitor's own mail program
   | 'image'         // picture viewer
   | 'pdf'           // pdf reader with a download
   | 'game'          // the ball game
@@ -28,6 +29,7 @@ const docs = 'C:\\Documents and Settings\\aabhusan\\My Documents';
 export const items: DesktopItem[] = [
   { id: 'computer', label: 'My Computer', icon: 'computer', kind: 'computer' },
   { id: 'terminal', label: "aabhusan's terminal", icon: 'terminal', kind: 'terminal' },
+  { id: 'mail', label: 'E-mail', icon: 'mail', kind: 'mail', corner: true },
   { id: 'cv', label: 'cv.pdf', icon: 'pdf', kind: 'pdf', src: '/cv.pdf', corner: true },
   {
     id: 'clipping', label: 'news_clipping.png', icon: 'image', kind: 'image', src: '/desktop/news-clipping.svg', corner: true,
@@ -67,3 +69,6 @@ const idleRaw = Number(import.meta.env.PUBLIC_IDLE_UPDATE_MINUTES);
 export const idleMinutes = Number.isFinite(idleRaw) && idleRaw > 0 ? idleRaw : 5;
 
 export const welcome = "welcome to aabhusan's terminal";
+
+/** the New Message window: who it goes to (PUBLIC_CONTACT_EMAIL) and what it starts with */
+export const mail = { to: import.meta.env.PUBLIC_CONTACT_EMAIL ?? '', subject: 'hello from your terminal', body: 'hi aabhusan,\n\n' };

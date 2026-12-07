@@ -10,6 +10,7 @@ export interface DeskBoot {
   startLinks: { label: string; href: string }[];
   idleMinutes: number;
   welcome: string;
+  mail: { to: string; subject: string; body: string };
   landing: boolean;
 }
 
@@ -36,6 +37,7 @@ export function openItem(id: string, from?: Element | null, o: OpenOpts = {}): W
     case 'pdf': return pdf(it, opts);
     case 'game': return game(it, opts);
     case 'shortcut': return shortcut(it, opts);
+    case 'mail': return mail(it, opts);
     default: return;
   }
 }
@@ -202,6 +204,62 @@ function problem(w: Win, it: DesktopItem) {
     if (reduce()) ic.remove(); else ic.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.96)' }], { duration: 140, easing: 'ease-out' }).onfinish = () => ic.remove();
   });
   b.querySelector<HTMLElement>('[data-a="no"]')!.focus();
+}
+
+/* ---------- New Message: drafting happens here, sending is the visitor's own mail program ---------- */
+type Draft = { cc: string; subject: string; body: string };
+// the draft survives closing the window and reloading the page; sending clears it
+const DRAFT_KEY = 'xp-mail-draft';
+const loadDraft = (): Draft | null => { try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null'); return d && typeof d.body === 'string' ? d : null; } catch { return null; } };
+const storeDraft = (d: Draft | null) => { try { if (d) localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); else localStorage.removeItem(DRAFT_KEY); } catch { /* storage off */ } };
+function mail(it: DesktopItem, o: OpenOpts) {
+  const M = B.mail, d = loadDraft() ?? { cc: '', subject: M.subject, body: M.body };
+  const w = open({ id: it.id, title: `${d.subject || '(no subject)'} - New Message`, icon: 'mail-new', body: (b, w) => {
+    b.innerHTML = `<form class="mailwin" novalidate>
+      <div class="menubar" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span>Tools</span><span>Message</span><span>Help</span></div>
+      <div class="mtb">
+        <button type="submit" class="tool">${icon('mail-send')}<span>Send</span></button><span class="sep"></span>
+        <button type="button" class="tool" data-c="cut">${icon('cut')}<span>Cut</span></button>
+        <button type="button" class="tool" data-c="copy">${icon('copy')}<span>Copy</span></button>
+        <button type="button" class="tool" data-c="undo">${icon('undo')}<span>Undo</span></button>
+      </div>
+      <div class="mhead">
+        <label for="m-to">${icon('mail', 16)}To:</label><input id="m-to" value="${esc(M.to)}" readonly>
+        <label for="m-cc">${icon('mail', 16)}Cc:</label><input id="m-cc" type="email" autocomplete="email" value="${esc(d.cc)}">
+        <label for="m-sub" class="s">Subject:</label><input id="m-sub" value="${esc(d.subject)}" autocomplete="off">
+      </div>
+      <textarea id="m-body" spellcheck="true" aria-label="Message">${esc(d.body)}</textarea>
+      <div class="statusbar" aria-live="polite"><span>Ctrl+Enter sends</span></div>
+    </form>`;
+    const form = b.querySelector('form')!, $f = (s: string) => b.querySelector<HTMLInputElement & HTMLTextAreaElement>(s)!;
+    const cc = $f('#m-cc'), sub = $f('#m-sub'), body = $f('#m-body'), status = b.querySelector('.statusbar span')!;
+    const save = () => storeDraft({ cc: cc.value, subject: sub.value, body: body.value });
+    [cc, sub, body].forEach((f) => f.addEventListener('input', save));
+    sub.addEventListener('input', () => setTitle(w, `${sub.value.trim() || '(no subject)'} - New Message`));
+    // Esc in a half-written message shouldn't throw it away
+    form.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && (e.target as HTMLElement).matches('input, textarea')) e.stopPropagation();
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); form.requestSubmit(); }
+    });
+    // Cut / Copy / Undo act on whichever field had focus last
+    let last: HTMLInputElement | HTMLTextAreaElement = body;
+    [cc, sub, body].forEach((f) => f.addEventListener('focus', () => { last = f; }));
+    b.querySelectorAll<HTMLElement>('[data-c]').forEach((t) => {
+      t.addEventListener('mousedown', (e) => e.preventDefault());   // keep the selection in the field
+      t.addEventListener('click', () => { last.focus(); document.execCommand(t.dataset.c!); save(); });
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (cc.value.trim() && !cc.checkValidity()) { status.textContent = 'The Cc address is not a valid e-mail address.'; cc.focus(); return; }
+      const q = [`subject=${encodeURIComponent(sub.value)}`, `body=${encodeURIComponent(body.value.replace(/\r?\n/g, '\r\n'))}`];
+      if (cc.value.trim()) q.unshift(`cc=${encodeURIComponent(cc.value.trim())}`);
+      const a = document.createElement('a'); a.href = `mailto:${M.to}?${q.join('&')}`; a.click();
+      storeDraft(null); close(w);
+      message('mail-sent', 'Message ready to send', `Your message is open in your own mail program. If nothing opened, write to ${M.to}.`, 'mail-send', {});
+    });
+    later(() => { body.focus(); body.setSelectionRange(body.value.length, body.value.length); }, 0);   // cursor after "hi aabhusan,"
+  } }, cascade(640, 480), o);
+  return w;
 }
 
 function message(id: string, title: string, text: string, ic: string, o: OpenOpts) {

@@ -25,7 +25,8 @@ const ICONS = {
   update: 'status/software-update-available', volume: 'status/audio-volume-high', network: 'status/network-idle', web: 'apps/internet-web-browser',
   back: 'actions/go-previous', forward: 'actions/go-next', up: 'actions/go-up', search: 'actions/system-search', save: 'actions/document-save',
   print: 'actions/document-print', 'zoom-in': 'actions/list-add', 'zoom-out': 'actions/list-remove', logoff: 'actions/system-log-out',
-  shutdown: 'actions/system-shutdown', help: 'apps/help-browser', shortcut: 'emblems/emblem-symbolic-link',
+  shutdown: 'actions/system-shutdown', mail: 'apps/internet-mail', 'mail-new': 'actions/mail-message-new', 'mail-send': 'actions/mail-send-receive',
+  cut: 'actions/edit-cut', copy: 'actions/edit-copy', paste: 'actions/edit-paste', undo: 'actions/edit-undo', help: 'apps/help-browser', shortcut: 'emblems/emblem-symbolic-link',
 };
 
 function shot(html, size, file) {
