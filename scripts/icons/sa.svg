@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- a smoggy orange sunset over a city skyline, green hills, one palm -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b5451b"/><stop offset=".45" stop-color="#ee8a32"/><stop offset=".75" stop-color="#f8d27a"/></linearGradient>
+    <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f8f2e"/><stop offset="1" stop-color="#2c4a14"/></linearGradient>
+    <clipPath id="c"><rect x="5" y="5" width="54" height="54" rx="6"/></clipPath>
+  </defs>
+  <rect x="4.5" y="4.5" width="55" height="55" rx="6.5" fill="#3a1f0c"/>
+  <g clip-path="url(#c)">
+    <rect x="5" y="5" width="54" height="54" fill="url(#sky)"/>
+    <circle cx="22" cy="36" r="9" fill="#fff1b8" opacity=".85"/>
+    <path d="M5 44 V38 h4 v-6 h3 v4 h3 v-10 h5 v8 h2 v-4 h4 v12 h3 v-7 h4 v-13 h2 v-3 h2 v3 h2 v13 h3 v6 h4 v-9 h5 v9 h3 V44Z" fill="#4a2c1c"/>
+    <path d="M5 47 Q18 40 32 45 T59 43 V59 H5Z" fill="url(#hill)"/>
+    <path d="M5 53 Q22 48 40 52 T59 51 V59 H5Z" fill="#2c4a14"/>
+    <g fill="#2a170b" stroke="#2a170b">
+      <path d="M47 58 C47.5 49 48.5 40 51 31" fill="none" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M51 31 Q44 24 36 29 Q44 27 51 31Z M51 31 Q58 23 64 28 Q57 26 51 31Z M51 31 Q48 21 42 18 Q48 23 51 31Z M51 31 Q56 20 62 18 Q55 23 51 31Z M51 31 Q57 34 60 41 Q54 36 51 31Z" stroke-width="1.2" stroke-linejoin="round"/>
+    </g>
+  </g>
+  <rect x="5.5" y="5.5" width="53" height="53" rx="5.5" fill="none" stroke="#fff" stroke-opacity=".35"/>
+  <rect x="4.5" y="4.5" width="55" height="55" rx="6.5" fill="none" stroke="#2a1405"/>
+</svg>

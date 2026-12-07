@@ -269,7 +269,7 @@ export function mountCommitGraph(canvas: HTMLCanvasElement, days: CommitDay[], o
   const POSE = [{ pitch: 1.5, aim: 0, dist: 80, top: 0, slab: 0 }, { pitch: 0.36, aim: (TOP - SLAB_H) * 0.42, dist: 80, top: TOP, slab: SLAB_H }];
   const FOV = 0.42;
   let dpr = 1, dist = 80, P: Mat4 = new Float32Array(16), V: Mat4 = new Float32Array(16);
-  const view = (pitch: number, aim: number, d: number) => lookAt([0, Math.sin(pitch) * d + aim, Math.cos(pitch) * d], [0, aim, 0]);
+  const view = (pitch: number, aim: number, d: number, yaw = 0) => lookAt([Math.sin(yaw) * Math.cos(pitch) * d, Math.sin(pitch) * d + aim, Math.cos(yaw) * Math.cos(pitch) * d], [0, aim, 0]);
   const fit = () => {   // per pose, pull back until the slab (and in 3D the tallest possible tower) fits with a margin
     for (const pose of POSE) {
       pose.dist = 40;
@@ -359,6 +359,7 @@ export function mountCommitGraph(canvas: HTMLCanvasElement, days: CommitDay[], o
   const REST_LIGHT = [-0.45, 0.25];                                  // where the light sits with no pointer
   let raf = 0, last = performance.now(), grow = reduce || opts.view === '2d' ? 9 : 0;
   let lx = REST_LIGHT[0], ly = REST_LIGHT[1], vlx = 0, vly = 0;      // light, on a spring
+  let camX = 0, camY = 0, vcx = 0, vcy = 0;                           // a small camera drift toward the pointer, on a slow spring
   let scrub = COLS + 3, vs = 0, xray = 0, hoverKey = '';
   const spring = (x: number, v: number, target: number, k: number, dt: number) => {
     const c = 2 * Math.sqrt(k); v += (k * (target - x) - c * v) * dt; return [x + v * dt, v];
@@ -382,7 +383,10 @@ export function mountCommitGraph(canvas: HTMLCanvasElement, days: CommitDay[], o
     const t3 = reduce ? p3 : camOf(p3), A = POSE[0], B = POSE[1];
     const bright = easeOut(p3 / 0.7);
     dist = A.dist + (B.dist - A.dist) * t3;
-    V = view(A.pitch + (B.pitch - A.pitch) * t3, A.aim + (B.aim - A.aim) * t3, dist);
+    // in 3D the camera leans a few degrees toward the pointer; it rests centred when the pointer leaves
+    const cx = ptr && !reduce ? (ptr[0] / canvas.width * 2 - 1) * t3 : 0, cy = ptr && !reduce ? (ptr[1] / canvas.height * 2 - 1) * t3 : 0;
+    [camX, vcx] = spring(camX, vcx, cx, 18, dt); [camY, vcy] = spring(camY, vcy, cy, 18, dt);
+    V = view(A.pitch + (B.pitch - A.pitch) * t3 + camY * 0.035, A.aim + (B.aim - A.aim) * t3, dist, camX * 0.07);
     const city = t3 > 0.6;   // interactions wake as the city stands up
 
     const pw = pickWeek();

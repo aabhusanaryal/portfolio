@@ -1,12 +1,13 @@
 ---
 // The whole session: terminal (header, scroll log, prompt) and the stage. All text is real DOM.
 // Behaviour lives in src/lib/session/*. This file only renders.
-import { headline, paragraphs, email, portraits, links } from '../content/whoami';
+import { headline, paragraphs, email, portraits, links, portraitWord } from '../content/whoami';
 import { roles } from '../content/experience';
 import { contributions } from '../content/github';
 import { shapes } from '../content/shapes';
 import { listed } from '../content/commands';
 import { themes, themeNames, defaultTheme } from '../content/themes';
+import { welcome } from '../content/desktop';
 
 interface Props {
   start: { section: string; role?: number };   // which page the visitor lands on
@@ -19,6 +20,7 @@ const boot = {
   start,
   notFound: notFound ?? null,
   portraits: [portraits.kid, portraits.now],
+  portraitWord,
   shapes,
   roles: roles.map((r) => ({ slug: r.slug, logo: r.logo, stack: r.stackShapes })),
   city: { days: contributions.days },
@@ -52,7 +54,9 @@ const boot = {
 
     <div class="log" id="log">
       <article class="page" data-sec="whoami" id="whoami">
-        <p class="cmd">$ /whoami</p>
+        <p class="welcome" id="welcome">{welcome}</p>
+        <p class="anykey" aria-hidden="true"><span class="k">press any key to continue...</span><span class="t">tap to continue...</span></p>
+        <p class="cmd" id="whoami-cmd">$ <span class="arg">/whoami</span></p>
         <h1 class="heading">{headline}</h1>
         {paragraphs.map((p) => <p class="p" data-age={p.age}>{p.text}</p>)}
         {email && <p>say hello: <a href={`mailto:${email}`}>{email}</a></p>}
@@ -80,8 +84,7 @@ const boot = {
         <h2 class="heading">interested in building together?</h2>
         <p>tell me what you're making. email is the best way to reach me.</p>
         {email && <p class="mail"><a href={`mailto:${email}`}>{email}</a></p>}
-        <p class="links">{links.map((l, i) => <>{i > 0 && ' · '}<a href={l.href}>{l.label}</a></>)}</p>
-        <p class="meta">{contributions.totalText} contributions on <a href={contributions.url}>github</a> in the last year.</p>
+        <p class="links">{links.map((l, i) => <>{i > 0 && ' · '}<a href={l.href}>{l.label}</a></>)} · <a href="/cv.pdf">cv.pdf</a></p>
       </article>
     </div>
 
@@ -117,9 +120,10 @@ const boot = {
       <p class="shape-label" id="shape-label" aria-hidden="true"></p>
     </div>
     <div class="layer" data-layer="contact">
+      <canvas id="cv-contact" aria-hidden="true"></canvas>
       <div class="city">
-        <canvas id="cv-city" role="img" aria-label={`${contributions.totalText} contributions over the last year`}></canvas>
-        <p class="city-label">the last year <span>· {contributions.totalText} contributions</span></p>
+        <canvas id="cv-city" role="img" aria-label="github contribution graph of aabhusanaryal and intuji-aabhusan, combined, over the last year"></canvas>
+        <p class="city-label">github contribution graph <span>· aabhusanaryal + intuji-aabhusan, combined</span></p>
         <div class="tip" id="tip" aria-hidden="true"><p></p><p></p></div>
       </div>
     </div>

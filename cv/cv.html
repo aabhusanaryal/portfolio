@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Aabhusan Aryal - CV</title>
+<!-- Source of public/cv.pdf. Build with `npm run build:cv` (scripts/build-cv.mjs). {{EMAIL}} comes from PUBLIC_CONTACT_EMAIL. -->
+<style>
+  @font-face { font-family: "Plex Mono"; font-weight: 400; src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Plex Mono"; font-weight: 600; src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2") format("woff2"); }
+  @page { size: A4; margin: 10mm 13mm 9mm; }
+  @media screen { html { background: #fff; } body { padding: 10mm 13mm 9mm; } }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; font: 8.9pt/1.34 "Helvetica Neue", Helvetica, Arial, sans-serif; color: #1d1b22; }
+  .page { max-width: 180mm; margin: 0 auto; }
+  a { color: inherit; text-decoration: none; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 10px; border-bottom: 1.5pt solid #1d1b22; }
+  h1 { margin: 0; font: 600 21pt/1.1 "Plex Mono", ui-monospace, Menlo, monospace; letter-spacing: -.3pt; }
+  .role { margin-top: 3px; font: 400 10pt "Plex Mono", ui-monospace, Menlo, monospace; color: #C2508E; }
+  .contact { text-align: right; font-size: 8.6pt; line-height: 1.55; color: #44404c; }
+  .summary { margin: 9px 0 0; font-size: 9.4pt; }
+  h2 { margin: 11px 0 5px; font: 600 8.6pt "Plex Mono", ui-monospace, Menlo, monospace; text-transform: lowercase; letter-spacing: .4pt; color: #C2508E; }
+  h2::before { content: "$ /"; color: #8a8494; font-weight: 400; }
+  .job { margin-bottom: 6px; break-inside: avoid; }
+  .jh { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .jh b { font-size: 10pt; }
+  .jh span { font-size: 8.6pt; color: #5c5766; white-space: nowrap; }
+  .sub { display: flex; justify-content: space-between; gap: 12px; font-style: italic; color: #44404c; }
+  .sub span { font-style: normal; font-size: 8.6pt; color: #5c5766; white-space: nowrap; }
+  ul { margin: 3px 0 0; padding-left: 13px; }
+  li { margin: 1.5px 0; } li::marker { color: #C2508E; }
+  .stack { margin-top: 3px; font: 8.2pt "Plex Mono", ui-monospace, Menlo, monospace; color: #5c5766; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+  .proj { margin-bottom: 6px; break-inside: avoid; }
+  .proj b { font-size: 9.6pt; }
+  .skills { display: grid; grid-template-columns: 62px 1fr; gap: 2px 10px; }
+  .skills dt { color: #5c5766; } .skills dd { margin: 0; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <h1>Aabhusan Aryal</h1>
+      <div class="role">senior software engineer</div>
+    </div>
+    <div class="contact">
+      <a href="mailto:{{EMAIL}}">{{EMAIL}}</a><br>
+      <a href="https://github.com/aabhusanaryal">github.com/aabhusanaryal</a><br>
+      <a href="https://www.linkedin.com/in/aabhusanaryal">linkedin.com/in/aabhusanaryal</a><br>
+      Kathmandu, Nepal
+    </div>
+  </header>
+
+  <p class="summary">Software engineer who never stopped fiddling. I lead client projects from the first call to production, mostly in Laravel, PostgreSQL and Node, with Next.js and React on the front.</p>
+
+  <h2>experience</h2>
+
+  <div class="job">
+    <div class="jh"><b>Intuji</b><span>Mar 2025 – present</span></div>
+    <div class="sub">Senior Software Engineer<span>Jul 2026 – present</span></div>
+    <div class="sub">Software Engineer, Backend &amp; AI<span>Mar 2025 – Jul 2026</span></div>
+    <ul>
+      <li>Lead client projects from the first call to production.</li>
+      <li>Built an ETL pipeline for Australian healthcare data. It anonymises patients at the source, so 1.6M records reach dev and staging shaped like production and safe to use.</li>
+      <li>Full-stack on a B2B ordering platform for a major Australian manufacturer: 1,600+ distributors, 6,000+ products, connected to their ERP and freight systems.</li>
+      <li>Helped build IntujiOS, the platform Intuji runs itself on.</li>
+      <li>Built MCP servers that connect Intuji's internal systems to AI assistants.</li>
+    </ul>
+    <div class="stack">laravel · postgresql · node · nest.js · supabase · next.js · react</div>
+  </div>
+
+  <div class="job">
+    <div class="jh"><b>Nescafé Dolce Gusto Thailand</b><span>Apr – Jun 2026</span></div>
+    <div class="sub">Full-Stack Developer (freelance)</div>
+    <ul>
+      <li>Helped build <a href="https://www.dolce-gusto.co.th/en">dolce-gusto.co.th</a>, a headless Shopify store. Four of us, nine weeks, a fixed launch date. It launched on the date.</li>
+      <li>Built the promotions engine: buy-x-get-y, stacked discounts, once-per-customer rules, with cart totals reconciled against the payment charge.</li>
+      <li>Also the subscription builder, member pages, flash sales, and the Thai and English versions.</li>
+    </ul>
+    <div class="stack">next.js · react · typescript · shopify · prisma · postgresql</div>
+  </div>
+
+  <div class="job">
+    <div class="jh"><b>108 Capital</b><span>Nov 2023 – May 2024</span></div>
+    <div class="sub">Software Developer</div>
+    <ul>
+      <li>The firm ran many wallets that many people needed to use, and sharing private keys would have put the funds at risk. Built one place to hold the keys and manage who can use which wallet, and a browser extension people sign in to. DeFi apps see it as an ordinary wallet.</li>
+      <li>Built APIs over on-chain data, and research dashboards.</li>
+    </ul>
+    <div class="stack">react · next.js</div>
+  </div>
+
+  <div class="job">
+    <div class="jh"><b>Leapfrog Technology</b><span>Mar – Dec 2022</span></div>
+    <div class="sub">Student Partner</div>
+    <ul>
+      <li>First cohort of a nine-month student partner program.</li>
+      <li>Led a tweet tracker for #60DaysOfLearning: a Node scraper that followed participants' posts through the Twitter API.</li>
+      <li>Our team won Revampthon, the closing hackathon.</li>
+    </ul>
+  </div>
+
+  <div class="job">
+    <div class="jh"><b>Hostman</b><span>2019 – 2020</span></div>
+    <div class="sub">Social Media Marketer</div>
+    <ul><li>Brought in the first 120+ users in four months, from Reddit.</li></ul>
+  </div>
+
+  <h2>projects</h2>
+  <div class="cols">
+    <div class="proj"><b>Covid tracker for Nepal</b> · Flask<br>Built with a friend during the lockdown. Codecademy's CEO mentioned it in their ten-year letter.</div>
+    <div class="proj"><b>Marga</b> · Vue.js, Ionic, FastAPI, MySQL<br>Route finder for Nepal's public transport: routes between two points, with bus fare and estimated travel time.</div>
+    <div class="proj"><b>KTM Votes</b> · Node.js, Twitter API<br>A Twitter bot that posted the latest vote counts of Nepal's local and federal elections.</div>
+    <div class="proj"><b>Kshetra</b><br>A 2D vector field plotter: takes a vector-valued function and draws its arrows across a graph.</div>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h2>education</h2>
+      <div class="jh"><b>IOE, Pulchowk Campus</b><span>2019 – 2024</span></div>
+      <div>B.E. Computer Engineering, Tribhuvan University</div>
+      <h2>also</h2>
+      <div>Technical Manager, Hult Prize at IOE (2023 – 24). Led Hour of Code and internet safety sessions for school students. In grade 7, a national newspaper featured my syringe hydraulic dozer and Flash game.</div>
+    </div>
+    <div>
+      <h2>skills</h2>
+      <dl class="skills">
+        <dt>languages</dt><dd>TypeScript, JavaScript, PHP, Python, SQL, C++</dd>
+        <dt>backend</dt><dd>Laravel, Node, NestJS, Express, FastAPI</dd>
+        <dt>frontend</dt><dd>Next.js, React, Vue, Tailwind</dd>
+        <dt>data</dt><dd>PostgreSQL, MySQL, Prisma, Supabase</dd>
+        <dt>also</dt><dd>headless Shopify, MCP, Git, Cloudflare</dd>
+      </dl>
+    </div>
+  </div>
+</div>
+</body>
+</html>

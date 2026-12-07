@@ -1,9 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import Session from '../components/Session.astro';
+import Desktop from '../components/Desktop.astro';
 import { headline, name } from '../content/whoami';
 const missing = Astro.url.pathname;
 ---
 <Base title={`not found · ${name}`} description={headline} path="/">
-  <Session start={{ section: 'whoami' }} notFound={missing} />
+  <Desktop landing={false}>
+    <Session start={{ section: 'whoami' }} notFound={missing} />
+  </Desktop>
 </Base>

@@ -15,6 +15,11 @@ export interface LetterfieldOptions {
   portraits?: string[]; autoplay?: boolean; box?: [number, number, number, number]; cell?: [number, number];
   fade?: number; wave?: number; morphMs?: number; host?: HTMLElement; hoverTilt?: boolean; textCrawl?: boolean;
   onEffect?: (name: string | null) => void;
+  /** draw only the background field, with no shape */
+  blank?: boolean;
+  /** mix some letters into the shape, and hide a word among them */
+  sprinkle?: { rate?: number; word?: string };
+  text?: string; glyphs?: string;
 }
 export const ERAS: { id: string; label: string; ramp: string }[];
 export function mount(canvas: HTMLCanvasElement, opts?: LetterfieldOptions): Letterfield;

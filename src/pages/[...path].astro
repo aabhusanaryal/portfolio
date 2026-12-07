@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Session from '../components/Session.astro';
+import Desktop from '../components/Desktop.astro';
 import { views } from '../content/routes';
 
 export function getStaticPaths() {
@@ -9,5 +10,7 @@ export function getStaticPaths() {
 const { view } = Astro.props;
 ---
 <Base title={view.title} description={view.description} path={view.path === '/' ? '/' : view.path}>
-  <Session start={{ section: view.section, role: view.role }} />
+  <Desktop landing={view.path === '/'}>
+    <Session start={{ section: view.section, role: view.role }} />
+  </Desktop>
 </Base>

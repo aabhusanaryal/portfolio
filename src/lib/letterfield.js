@@ -139,7 +139,7 @@
     ' float g=float(late?uRampB[ki]:uRampA[ki]);',
     /* text mode: inside the shape, cells read a string in order, crawling slowly */
     ' if((late?uTxtB:uTxtA)==1&&f>.34){float L=late?uTLenB:uTLenA,cols=floor(uRes.x/uCell.x)+1.;',
-    '  int ix=int(mod(cell.y*cols+cell.x+floor(t*3.*uCrawl),L));g=floor((late?texelFetch(uTB,ivec2(ix,0),0):texelFetch(uTA,ivec2(ix,0),0)).r*255.+.5);}',
+    '  int ix=int(mod(cell.y*cols+cell.x+floor(t*3.*uCrawl),L));float tg=floor((late?texelFetch(uTB,ivec2(ix,0),0):texelFetch(uTA,ivec2(ix,0),0)).r*255.+.5);if(tg<254.5)g=tg;}',
     ' if(uCap==1){o=vec4(g/255.,q,0.,1.);return;}',
     ' if(uGrav==1){vec4 gg=texelFetch(uGrid,ivec2(cell),0);g=floor(gg.r*255.+.5);q=gg.g;}',
     ' float a=texture(uAtlas,vec2((mod(g,32.)+lc.x)/32.,(floor(g/32.)+lc.y)/uSlots)).r;',
@@ -189,11 +189,27 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); return t; }
 
-    var masks = ERAS.map(function (e) { return mask(e.id); });
+    var masks = opts.blank ? [mask(function () {})] : ERAS.map(function (e) { return mask(e.id); });   // blank: the field alone, no shape
     var dpr = 1, atlasTex = null;
     var COV = null, rampCache = {}, textCache = {}, atlasN = 0, atlasRows = 1;
     function fresh() { if (GLYPHS.length !== atlasN) buildAtlas(); }
     var baseGlyphs = opts.glyphs || DEV;
+    /* sprinkle: some letters among the symbols, and one hidden word near the middle of the shape.
+       Laid out for the current grid so nothing repeats; a new spot is picked on each load and resize. */
+    var SPR = '\u0001sprinkle', sprKey = '', sprText = '', MAXT = Math.min(16384, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+    if (opts.sprinkle) opts.text = SPR;
+    function sprinkleText() {
+      var cw = Math.round(cellCss[0] * dpr), chh = Math.round(cellCss[1] * dpr);
+      var cols = Math.floor(cv.width / cw) + 1, rows = Math.ceil(cv.height / chh) + 1, key = cols + 'x' + rows;   // same columns as the shader
+      if (key === sprKey) return sprText;
+      var SP = opts.sprinkle, ABC = 'abcdefghijklmnopqrstuvwxyz', n = Math.min(cols * rows, MAXT), out = [];
+      for (var i = 0; i < n; i++) out.push(Math.random() < (SP.rate || 0.2) ? ABC[Math.floor(Math.random() * 26)] : '\u0000');
+      if (SP.word) {
+        var r = Math.floor(rows * (0.3 + Math.random() * 0.22)), c = Math.floor(cols * (0.38 + Math.random() * 0.14)), at = r * cols + c;
+        if (at + SP.word.length <= n) for (var j = 0; j < SP.word.length; j++) out[at + j] = SP.word[j] === ' ' ? '\u0002' : SP.word[j];   // a real gap, not the '·' text mode uses for spaces
+      }
+      sprKey = key; return (sprText = out.join(''));
+    }
     /* glyph config per shape: { glyphs: 'chars to build a density ramp from', text: 'copy to flow through it' } */
     function cfgFor(i) { return i < ERAS.length && eraGlyphs ? { glyphs: ERAS[i].ramp } : { glyphs: baseGlyphs, text: opts.text }; }
     var cfgA = cfgFor(0), cfgB = cfgA;
@@ -222,7 +238,7 @@
     }
     function textOf(str) {
       if (textCache[str]) return textCache[str];
-      var ch = seg(str.toLowerCase().replace(/\s+/g, ' ')).map(function (c) { return c === ' ' ? CIDX['\u00b7'] : ensure(c); }).slice(0, 4096); fresh();
+      var ch = seg(str.toLowerCase().replace(/\s+/g, ' ')).map(function (c) { return c === '\u0000' ? 255 : c === '\u0002' ? ensure(' ') : c === ' ' ? CIDX['\u00b7'] : ensure(c); }).slice(0, MAXT); fresh();   // \u0000: keep the density glyph
       var data = new Uint8Array(ch.length * 4); ch.forEach(function (v, i) { data[i * 4] = v; data[i * 4 + 3] = 255; });
       var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
@@ -231,8 +247,9 @@
     }
     function bindCfg(cfg, rampU, lenU, txtU, tlenU, texU, unit) {
       var r = rampOf(cfg.glyphs || baseGlyphs); gl.uniform1iv(rampU, r.arr); gl.uniform1f(lenU, r.len);
-      var on = !!cfg.text; gl.uniform1i(txtU, on ? 1 : 0);
-      var tx = on ? textOf(cfg.text) : textOf(' ');
+      var txt = cfg.text === SPR ? sprinkleText() : cfg.text;
+      var on = !!txt; gl.uniform1i(txtU, on ? 1 : 0);
+      var tx = on ? textOf(txt) : textOf(' ');
       gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tx.tex); gl.uniform1i(texU, unit); gl.uniform1f(tlenU, tx.len);
     }
     var texA = tex(0, masks[0]), texB = tex(1, masks[0]);
@@ -384,14 +401,15 @@
       var i, G = 2600 * dpr, cx = cv.width / 2, cy = cv.height / 2;
       if (fx === 'tilt' || phase === 'home' && yaw * yaw + pitch * pitch + ent > 1e-4) {
         var on = fx === 'tilt' && phase !== 'home';
-        var yT = !on ? 0 : tgt[0] > -999 ? (tgt[0] / cv.width - .5) * 1.3 : Math.sin(fxT * .5) * .4;
-        var pT = !on ? 0 : tgt[0] > -999 ? -(tgt[1] / cv.height - .5) * 0.9 : Math.sin(fxT * .37) * .15;
+        var turn = imgW ? PHOTO_TURN : 1;   // photos turn less with the pointer
+        var yT = !on ? 0 : tgt[0] > -999 ? (tgt[0] / cv.width - .5) * 1.3 * turn : Math.sin(fxT * .5) * .4 * turn;
+        var pT = !on ? 0 : tgt[0] > -999 ? -(tgt[1] / cv.height - .5) * 0.9 * turn : Math.sin(fxT * .37) * .15 * turn;
         var ks = on ? 60 : 110, cs = 2 * Math.sqrt(ks);   // in ~850ms, out ~600ms: leaving is quicker
         vyaw += (ks * (yT - yaw) - cs * vyaw) * dt; yaw += vyaw * dt;
         vpitch += (ks * (pT - pitch) - cs * vpitch) * dt; pitch += vpitch * dt;
         vent += (ks * ((on ? 1 : 0) - ent) - cs * vent) * dt; ent += vent * dt;
       }
-      var cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), F = 1100 * dpr, depth = 160 * dpr;
+      var cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), F = 1100 * dpr, depth = 160 * dpr * (imgW ? PHOTO_DEPTH : 1);   // brightness is a poor guess at depth on a face, so photos stay flatter
       var settled = true;
       for (i = 0; i < N; i++) {
         var o = i * 8, sc = 1, px, py;
@@ -460,6 +478,7 @@
     function onDown(e) { if (fx === 'explode') { var r = cv.getBoundingClientRect(); blast((e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr); } }
 
     var ready = document.fonts && document.fonts.load ? document.fonts.load('500 20px "IBM Plex Mono"').catch(function () {}) : Promise.resolve();
+    var PHOTO_DEPTH = 0.3, PHOTO_TURN = 0.7;
     var wave = opts.wave == null ? 1 : opts.wave, imgW = 0, blending = false, blendT = 0;
     function loadImg(url) { return new Promise(function (res, rej) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = rej; im.src = url; }); }
     if (opts.portraits) {

@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "astro dev",
     "fetch:contributions": "node scripts/fetch-contributions.ts",
+    "build:cv": "node scripts/build-cv.mjs",
+    "build:icons": "node scripts/build-icons.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check"

@@ -55,7 +55,8 @@ export function run(boot: Boot, raw: string) {
   const name = ALIASES[c.replace(/^\//, '')] ?? c.replace(/^\//, '');
 
   if (SECTIONS.includes(name) && c.startsWith('/')) { print(null); goSection(name); return; }
-  if (c === '/clear') { print(null); return; }
+  // clear the screen: back to the welcome line; the desktop listens and waits for a key, then runs /whoami again
+  if (c === '/clear') { print(null); input.value = ''; input.blur(); document.dispatchEvent(new CustomEvent('tty:clear')); return; }
   if (c === '/theme') {
     const t = (arg ?? '').toLowerCase();
     if (!t) { print(null); openThemes(boot); return; }
@@ -110,6 +111,9 @@ export function initPrompt(boot: Boot) {
   document.addEventListener('keydown', (e) => {
     const t = e.target as HTMLElement;
     if (e.metaKey || e.ctrlKey || e.altKey || t.closest('input, textarea, button, a, [contenteditable]')) return;
+    // on the desktop, only while the terminal window is the active one
+    const win = root.closest('.win');
+    if (win && (!win.hasAttribute('data-active') || win.hasAttribute('data-min') || !win.contains(t) && t !== document.body)) return;
     if (e.key === 'j' || e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); step(1); return; }
     if (e.key === 'k' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); step(-1); return; }
     if (e.key === '/') { e.preventDefault(); input.focus(); input.value = q = '/'; sel = 0; renderMenu(boot); return; }

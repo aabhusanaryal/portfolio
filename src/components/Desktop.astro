@@ -1,0 +1,91 @@
+---
+// The 2008 desktop around the session: wallpaper, icons, the terminal window (holding <Session/>), start menu, taskbar.
+// Other windows are built on demand by src/lib/desktop. Content comes from src/content/desktop.ts.
+import '../styles/desktop.css';
+import { items, places, system, startLinks, idleMinutes, welcome } from '../content/desktop';
+
+interface Props { landing: boolean }   // "/" plays the landing; deep links open the terminal maximised
+const { landing } = Astro.props;
+
+const icon = (n: string, s: 16 | 32 = 32) => ({ src: `/icons/${n}-${s}.png`, srcset: `/icons/${n}-${s * 2}.png 2x`, width: s, height: s, alt: '' });
+const boot = { items, places, system, startLinks, idleMinutes, welcome, landing };
+const MIN = '<svg viewBox="0 0 11 11" aria-hidden="true"><rect x="2" y="8" width="6" height="2" fill="#fff"/></svg>';
+const MAX = '<svg viewBox="0 0 11 11" aria-hidden="true"><rect x="1.5" y="1.5" width="8" height="8" fill="none" stroke="#fff" stroke-width="1.4"/><rect x="1.5" y="1.5" width="8" height="2.2" fill="#fff"/></svg>';
+---
+{landing && <script is:inline>document.documentElement.setAttribute('data-intro', '');</script>}
+<div class="xp" id="desk" data-landing={landing ? '' : undefined}>
+  <div class="wall" aria-hidden="true">
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"><defs>
+      <linearGradient id="xs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a5fd0"/><stop offset=".55" stop-color="#5b9bf0"/><stop offset=".8" stop-color="#a9d3ff"/></linearGradient>
+      <linearGradient id="xh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8be04e"/><stop offset=".5" stop-color="#4fae2a"/><stop offset="1" stop-color="#2c7d18"/></linearGradient>
+      <linearGradient id="xh2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cc43c"/><stop offset="1" stop-color="#3a8f22"/></linearGradient></defs>
+      <rect width="1600" height="1000" fill="url(#xs)"/>
+      <g fill="#fff" opacity=".95"><ellipse cx="300" cy="230" rx="150" ry="34"/><ellipse cx="360" cy="205" rx="80" ry="38"/><ellipse cx="1060" cy="150" rx="190" ry="30"/><ellipse cx="1120" cy="126" rx="96" ry="34"/><ellipse cx="760" cy="330" rx="110" ry="20"/></g>
+      <path d="M0 640C380 520 880 560 1600 600V1000H0Z" fill="url(#xh2)"/>
+      <path d="M0 790C300 600 780 560 1100 640C1340 700 1500 712 1600 690V1000H0Z" fill="url(#xh)"/>
+      <path d="M0 790C300 600 780 560 1100 640C1340 700 1500 712 1600 690" fill="none" stroke="#b6f07c" stroke-width="5" opacity=".55"/>
+    </svg>
+  </div>
+
+  <ul class="icons" role="listbox" aria-label="Desktop" aria-orientation="vertical">
+    {items.filter((it) => !it.corner).map((it) => (
+      <li role="presentation">
+        <button type="button" class="ico" role="option" aria-selected="false" data-id={it.id} title={it.kind === 'shortcut' ? `Shortcut to ${it.exe}` : undefined}>
+          <span class={it.kind === 'shortcut' ? 'sc' : undefined}><img {...icon(it.icon)} /></span>
+          <span class="lbl">{it.label}</span>
+        </button>
+      </li>
+    ))}
+  </ul>
+  <ul class="icons corner" role="listbox" aria-label="Desktop, bottom right" aria-orientation="vertical">
+    {items.filter((it) => it.corner).map((it) => (
+      <li role="presentation">
+        <button type="button" class="ico" role="option" aria-selected="false" data-id={it.id} title={it.kind === 'shortcut' ? `Shortcut to ${it.exe}` : undefined}>
+          <span class={it.kind === 'shortcut' ? 'sc' : undefined}><img {...icon(it.icon)} /></span>
+          <span class="lbl">{it.label}</span>
+        </button>
+      </li>
+    ))}
+  </ul>
+
+  <div class="wins" id="wins">
+    <section class="win" data-id="terminal" id="win-terminal" role="dialog" aria-labelledby="tt-terminal" tabindex="-1">
+      <div class="tbar">
+        <img {...icon('terminal', 16)} />
+        <span class="tt" id="tt-terminal">aabhusan's terminal</span>
+        <button type="button" class="tb-btn" data-a="min" aria-label="Minimise" set:html={MIN} />
+        <button type="button" class="tb-btn" data-a="max" aria-label="Maximise" set:html={MAX} />
+      </div>
+      <div class="wbody"><slot /></div>
+    </section>
+  </div>
+
+  <div class="startmenu" id="startmenu" role="menu" aria-label="Start menu" data-closed>
+    <div class="sm-band sm-head"><img {...icon('terminal')} />aabhusan</div>
+    <div class="sm-cols">
+      <div class="sm-col l">
+        {['terminal', 'cv', 'clipping', 'game', 'vc'].map((id) => { const it = items.find((x) => x.id === id)!; return <button type="button" role="menuitem" data-id={id}><img {...icon(it.icon)} />{it.label}</button>; })}
+      </div>
+      <div class="sm-col r">
+        <button type="button" role="menuitem" data-id="docs"><img {...icon('home')} />My Documents</button>
+        {['hikes', 'tinkering', 'computer'].map((id) => { const it = items.find((x) => x.id === id)!; return <button type="button" role="menuitem" data-id={id}><img {...icon(it.icon)} />{it.label}</button>; })}
+        <button type="button" role="menuitem" data-id="props"><img {...icon('info')} />System Information</button>
+        {startLinks.map((l) => <a role="menuitem" href={l.href} target="_blank" rel="noopener"><img {...icon('web')} />{l.label}</a>)}
+      </div>
+    </div>
+    <div class="sm-band sm-foot"><span><img {...icon('logoff', 16)} />Log Off</span><span><img {...icon('shutdown', 16)} />Turn Off Computer</span></div>
+  </div>
+
+  <div class="taskbar">
+    <button type="button" class="start" id="start" aria-haspopup="menu" aria-expanded="false" aria-controls="startmenu">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="2" width="18" height="15" rx="2" fill="#111" stroke="#fff"/><path d="M4 7l3 3-3 3M9 13h6" stroke="#7CFC7C" stroke-width="1.8" fill="none"/></svg>start
+    </button>
+    <div class="tasks" id="tasks" role="toolbar" aria-label="Open windows"></div>
+    <div class="tray"><button type="button" class="wifi" id="wifi" title={"Wireless Network Connection (Neighbour's WiFi)\nSpeed: 1.0 Mbps\nSignal Strength: Very Low"} aria-label="Wireless network: Neighbour's WiFi, signal very low"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="1.5" y="11.5" width="2.5" height="3" fill="#3fd23f" stroke="#0b4f0b"/><rect x="5" y="8.5" width="2.5" height="6" fill="#dfe6f3" fill-opacity=".35" stroke="#0a2a66" stroke-opacity=".7"/><rect x="8.5" y="5.5" width="2.5" height="9" fill="#dfe6f3" fill-opacity=".35" stroke="#0a2a66" stroke-opacity=".7"/><rect x="12" y="2.5" width="2.5" height="12" fill="#dfe6f3" fill-opacity=".35" stroke="#0a2a66" stroke-opacity=".7"/></svg></button><img {...icon('volume', 16)} /><span class="clock" id="clock"></span></div>
+  </div>
+</div>
+
+<script type="application/json" id="desk-boot" set:html={JSON.stringify(boot).replace(/</g, '\\u003c')} />
+<script>
+  import '../lib/desktop/index';
+</script>

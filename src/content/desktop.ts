@@ -1,0 +1,69 @@
+// The 2008 desktop around the terminal. Everything on it is listed here; the window code only reads this file.
+// Icons are names in public/icons (Tango, public domain; see scripts/build-icons.mjs).
+
+export type ItemKind =
+  | 'terminal'      // the session; can be minimised, never closed
+  | 'computer'      // My Computer explorer
+  | 'image'         // picture viewer
+  | 'pdf'           // pdf reader with a download
+  | 'game'          // the ball game
+  | 'shortcut'      // a shortcut whose program was never copied over
+  | 'folder';       // explorer window
+
+export interface DesktopItem {
+  id: string;
+  label: string;
+  icon: string;
+  kind: ItemKind;
+  src?: string;          // image / pdf file
+  caption?: string;      // image viewer caption
+  exe?: string;          // shortcut target
+  path?: string;         // folder address bar
+  children?: DesktopItem[];
+  corner?: boolean;      // sits in the bottom-right corner of the desktop
+}
+
+const docs = 'C:\\Documents and Settings\\aabhusan\\My Documents';
+
+export const items: DesktopItem[] = [
+  { id: 'computer', label: 'My Computer', icon: 'computer', kind: 'computer' },
+  { id: 'terminal', label: "aabhusan's terminal", icon: 'terminal', kind: 'terminal' },
+  { id: 'cv', label: 'cv.pdf', icon: 'pdf', kind: 'pdf', src: '/cv.pdf', corner: true },
+  {
+    id: 'clipping', label: 'news_clipping.png', icon: 'image', kind: 'image', src: '/desktop/news-clipping.svg', corner: true,
+    caption: 'a national newspaper ran a story on both. its last line says i want to be a software engineer.',
+  },
+  { id: 'game', label: 'my flash game', icon: 'flash', kind: 'game' },
+  { id: 'vc', label: 'GTA Vice City', icon: 'vc', kind: 'shortcut', exe: 'gta-vc.exe' },
+  { id: 'sa', label: 'GTA San Andreas', icon: 'sa', kind: 'shortcut', exe: 'gta_sa.exe' },
+  { id: 'hikes', label: 'hikes', icon: 'folder', kind: 'folder', path: `${docs}\\hikes`, children: [] },
+  { id: 'tinkering', label: 'tinkering', icon: 'folder', kind: 'folder', path: `${docs}\\tinkering`, children: [] },
+  { id: 'bin', label: 'Recycle Bin', icon: 'trash', kind: 'folder', path: 'Recycle Bin', children: [] },
+];
+
+/** places reachable from My Computer that are not on the desktop */
+export const places: DesktopItem[] = [
+  { id: 'docs', label: "aabhusan's Documents", icon: 'home', kind: 'folder', path: docs, children: [] },
+  { id: 'shared', label: 'Shared Documents', icon: 'folder-shared', kind: 'folder', path: 'C:\\Documents and Settings\\All Users\\Documents', children: [] },
+];
+
+/** System Properties, General tab: the family laptop, around 2008 */
+export const system = {
+  os: ['Microsoft Windows XP', 'Home Edition', 'Version 2002', 'Service Pack 2'],
+  owner: 'aabhusan',
+  maker: ['Acer', 'Extensa 5620', 'Intel(R) Celeron(R) M CPU', '530 @ 1.73GHz', '1.73 GHz, 512 MB of RAM', '256 GB hard disk'],
+  computerName: 'aabhusan-pc',
+  workgroup: 'MSHOME',
+  disk: { label: 'Local Disk (C:)', freeGB: 141, totalGB: 238 },
+};
+
+export const startLinks = [
+  { label: 'github', href: 'https://github.com/aabhusanaryal' },
+  { label: 'linkedin', href: 'https://www.linkedin.com/in/aabhusanaryal' },
+];
+
+/** minutes without input before the "Installing Updates" easter egg; PUBLIC_IDLE_UPDATE_MINUTES, default 5 */
+const idleRaw = Number(import.meta.env.PUBLIC_IDLE_UPDATE_MINUTES);
+export const idleMinutes = Number.isFinite(idleRaw) && idleRaw > 0 ? idleRaw : 5;
+
+export const welcome = "welcome to aabhusan's terminal";

@@ -7,6 +7,7 @@ import { state, on, emit, $, currentTheme, type Boot } from './state';
 let who: Letterfield | null = null;
 let exp: Letterfield | null = null;
 let city: CommitGraph | null = null;
+let sky: Letterfield | null = null;   // the field behind the city, so /contact matches the other pages
 let ids: Record<string, number> | null = null;
 let cycle = 0;
 
@@ -71,13 +72,15 @@ export function initStage(boot: Boot) {
     onEffect: (n: string | null) => { state.effect = n as typeof state.effect; } };
   try {
     who = mountLetterfield($<HTMLCanvasElement>('cv-whoami'), { ...base, portraits: boot.portraits,
-      box: [0.04, 0.064, 0.92, 0.8716], cell: [8, 12], fade: 1, wave: 0.35, host: document.querySelector<HTMLElement>('[data-layer="whoami"]')! });
+      box: [0.04, 0.064, 0.92, 0.8716], cell: [8, 12], fade: 1, wave: 0.35, sprinkle: { rate: 0.2, word: boot.portraitWord }, host: document.querySelector<HTMLElement>('[data-layer="whoami"]')! });
     exp = mountLetterfield($<HTMLCanvasElement>('cv-experience'), { ...base, autoplay: false,
       box: [0.08, 0.17, 0.84, 0.64], cell: [10, 15], fade: 1, wave: 0.6, morphMs: 650, host: document.querySelector<HTMLElement>('[data-layer="experience"]')! });
     exp.loadShapes(boot.shapes.map((s) => (s.draw ? { draw: s.draw } : { url: s.url!, pad: 0.72 }))).then((list) => {
       ids = {}; boot.shapes.forEach((s, i) => { ids![s.name] = list[i]!; });
       if (state.section === 'experience') activate(boot, state.role); else showShape(boot.roles[0]!.logo, { text: roleText(0) });
     });
+    sky = mountLetterfield($<HTMLCanvasElement>('cv-contact'), { ...base, hoverTilt: false, autoplay: false, blank: true,
+      cell: [10, 15], fade: 1, wave: 0.6, host: document.querySelector<HTMLElement>('[data-layer="contact"]')! });
     mountCity(boot);
   } catch (err) {
     console.error('stage failed, falling back to text only', err);
@@ -99,6 +102,7 @@ export function initStage(boot: Boot) {
     const t = currentTheme(boot);
     who?.setColors({ palette: t.pal, bg: t.bg, bg2: t.panel });
     exp?.setColors({ palette: t.pal, bg: t.bg, bg2: t.panel });
+    sky?.setColors({ palette: t.pal, bg: t.bg, bg2: t.panel });
     city?.setColors({ palette: t.pal, bg: t.bg, hot: t.hot });
   });
   on('pin', (onOff: boolean) => city?.set3D(onOff));

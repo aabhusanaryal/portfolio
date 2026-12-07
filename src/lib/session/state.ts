@@ -5,6 +5,7 @@ export interface Boot {
   start: { section: string; role?: number };
   notFound: string | null;
   portraits: string[];
+  portraitWord: string;
   shapes: { name: string; url?: string; draw?: string }[];
   roles: { slug: string; logo: string; stack: string[] }[];
   city: { days: import('../commit-graph').CommitDay[] };

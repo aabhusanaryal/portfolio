@@ -13,6 +13,8 @@ export const paragraphs: { age: number; text: string }[] = [
 ];
 
 export const email: string = import.meta.env.PUBLIC_CONTACT_EMAIL ?? '';
+// a word hidden once among the portrait's letters; PUBLIC_PORTRAIT_WORD, empty for none
+export const portraitWord: string = (import.meta.env.PUBLIC_PORTRAIT_WORD ?? '').trim();
 
 export const portraits = { kid: '/shapes/portrait-kid.png', now: '/shapes/portrait-now.png' };
 

@@ -1,6 +1,6 @@
 # Desktop plan: the terminal becomes a window on a childhood desktop
 
-Status: plan, not built. Builds on the current Astro site (see IMPLEMENTATION.md). Nothing in the session (sections, prompt, themes, shaders, URLs) is thrown away; it moves inside a window.
+Status: built (Dec 2026): shell, viewers, phones, the game, the CV. Content still to come: the clipping scan, folder contents. Builds on the current Astro site (see IMPLEMENTATION.md). Nothing in the session (sections, prompt, themes, shaders, URLs) is thrown away; it moves inside a window.
 
 ## 1. The idea
 
@@ -100,7 +100,13 @@ Stop after each phase for review, as before.
 
 ## 10. Answers so far
 
-- The game: user is looking for the original `.swf` / `.fla`. Phase 5 waits on it.
+- The game: no `.swf` / `.fla` survives. Rebuilt in canvas from the FlashGames009 tutorial videos and their ActionScript (`src/lib/game/ballgame.js`): same physics constants, 12 fps logic, HP/spikes, coins, key and door, two stages. The original background photo is not used.
 - Folders: support folders (open, list, nest); contents come later.
 - Wallpaper and icons: drawn by us (SVG).
 - Terminal content: /whoami, /experience, /contact stay as they are.
+- Look, final: stock Luna only (the cyberpunk mod was dropped). Icons are the Tango icon library (public domain, 2005-09), copied by `npm run build:icons`; see `public/icons/CREDITS.txt`. The Vice City, San Andreas and flash icons are drawn for this site in `scripts/icons/` (no game or Macromedia artwork).
+- Look, round 2: XP look rebuilt in CSS (Luna gradients, Tahoma), icons drawn in XP style. Two themes: stock and a cyberpunk mod.
+- My Computer icon: explorer with drives; System Properties says Acer Extensa 5620, 512 MB of RAM, 256 GB disk (2007-8).
+- GTA shortcuts: "Missing Shortcut" search, then "Problem with Shortcut" (copied from a friend's PC without the game). Yes deletes the icon for the visit.
+- CV: `cv.pdf` on the desktop opens a PDF reader window (Save a Copy downloads it, zoom, print). Source `cv/cv.html`, built to `public/cv.pdf` by `npm run build:cv` (email from `PUBLIC_CONTACT_EMAIL`). In the real build the reader shows the CV as real text, not a picture.
+- Idle easter egg: after `PUBLIC_IDLE_UPDATE_MINUTES` (default 5) of no input, an "Installing Updates" screen; any input ends it with a tray balloon.
