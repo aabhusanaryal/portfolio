@@ -33,12 +33,12 @@ export const roles: Role[] = [
     stackShapes: ['laravel', 'postgresql', 'node', 'nest.js', 'supabase', 'next.js', 'react'],
   },
   {
-    slug: 'nescafe-dolce-gusto',
-    company: 'nescafé dolce gusto thailand',
+    slug: 'global-coffee-brand',
+    company: 'a global coffee brand',
     title: 'full-stack developer',
     dates: 'apr – jun 2026 · freelance',
     bullets: [
-      'helped build <a href="https://www.dolce-gusto.co.th/en">dolce-gusto.co.th</a>, a headless shopify store. four of us, nine weeks, a fixed launch date. it launched on the date.',
+      'helped build its online store in thailand, a headless shopify store. four of us, nine weeks, a fixed launch date. it launched on the date.',
       'i built the promotions engine: buy-x-get-y, stacked discounts, once-per-customer rules, with cart totals reconciled against the payment charge.',
       'also the subscription builder, member pages, flash sales, and the thai and english versions.',
     ],

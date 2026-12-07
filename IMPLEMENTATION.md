@@ -65,7 +65,7 @@ Take the copy **verbatim** from `reference/session-board.dc.html` (the `/whoami`
 
 Binding content rules (also in `PLAN.md`):
 
-- Named: Intuji, Nescafé Dolce Gusto Thailand (linked to `https://www.dolce-gusto.co.th/en`, "helped build"), 108 Capital, Leapfrog Technology, Hostman.
+- Named: Intuji, a global coffee brand (not named or linked, as on LinkedIn; "helped build"), 108 Capital, Leapfrog Technology, Hostman.
 - Not named: the Australian manufacturer, the health department ("australian healthcare data"), the newspaper ("a national newspaper"). No "Kathmandu" in prose.
 - "Grade 7", not "age 12". "Revampthon" spelling. IntujiOS is "helped build". The ETL is "built", not "migrated".
 - Banned words: robust, leveraging, seamlessly, passionate. No status tags like `[active]`.
@@ -142,7 +142,7 @@ Pointer over a pane tilts it into 3D; leaving returns it flat. Built into both e
 
 The URL always names what is on screen, so any view can be shared by copying the address bar.
 
-- Routes: `/` and `/whoami` (same view; `/` is canonical), `/experience`, `/experience/<role>` (`intuji`, `nescafe-dolce-gusto`, `108-capital`, `leapfrog`, `hostman`), `/contact`. Each is a real prerendered page: the same session, opened with that page first in view. It must land there with no visible scroll from the top (set the scroll position before first paint).
+- Routes: `/` and `/whoami` (same view; `/` is canonical), `/experience`, `/experience/<role>` (`intuji`, `global-coffee-brand`, `108-capital`, `leapfrog`, `hostman`), `/contact`. Each is a real prerendered page: the same session, opened with that page first in view. It must land there with no visible scroll from the top (set the scroll position before first paint).
 - Whenever the current page changes, by scrolling, a typed command, the menu, or `j`/`k`, update the address with `history.replaceState` (not `pushState`: scrolling through a CV must not fill the back button). Update `document.title` to match (`/experience: intuji · aabhusan aryal`).
 - `/help`, `/clear`, `/theme` and the hidden commands never change the URL. The theme is a personal setting and stays out of it.
 - An unknown path renders the session at `/whoami` with the prompt output `<path>: command not found. type / for the list`, served with a 404 status.

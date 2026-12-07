@@ -157,7 +157,7 @@ Every terminal command is a tool: `help`, `whoami`, `experience`, `projects`, `c
 - Logo masks: `scripts/prep-logo.swift` turns any logo render into a high-contrast silhouette (`assets/logos/masks/`).
 
 - Copy rewritten 2026-12-06 (first person, lowercase, warm; his words: "fiddler", "curious soul"). Lives in the session board for now.
-- Naming (updated 2026-12-06): Nescafé Dolce Gusto Thailand is now named and linked (dolce-gusto.co.th), "helped build". Still unnamed: Cigweld ("a major Australian manufacturer"), the health department ("australian healthcare data"), other Intuji clients.
+- Naming (updated 2026-12-06): The coffee client is "a global coffee brand", never named or linked (as on LinkedIn), "helped build". Still unnamed: Cigweld ("a major Australian manufacturer"), the health department ("australian healthcare data"), other Intuji clients.
 - /whoami: "a national newspaper", never the paper's name. Grade 7, not "age 12". No new facts beyond the approved draft (no first-computer paragraph). Spelling: Revampthon. No mentoring line, no security-audit line, no KPI-workflows line.
 - Intuji is one entry with a two-row promotion timeline (senior jul 2026 – now; software engineer, backend & ai mar 2025 – jul 2026).
 - Codecademy: say the CEO mentioned the covid tracker in the ten-year letter (codecademy.com/resources/blog/a-decade-of-learning-with-our-ceo-zach-sims, 2021-08-18). The original feature article is gone.
