@@ -11,7 +11,7 @@ export interface Command {
 export const commands: Command[] = [
   { name: 'whoami', description: 'who i am', listed: true, section: true },
   { name: 'experience', description: 'where i have worked', listed: true, section: true },
-  { name: 'github', description: 'a year of commits', listed: true, section: true },
+  { name: 'contact', description: 'build something together', listed: true, section: true },
   { name: 'theme', description: 'change the colours', listed: true, section: false },
   { name: 'help', description: 'this list', listed: true, section: false },
   { name: 'clear', description: 'clear the output', listed: true, section: false },
@@ -19,6 +19,7 @@ export const commands: Command[] = [
   { name: 'gravity', description: '', listed: false, section: false },
   { name: 'explode', description: '', listed: false, section: false },
   { name: '3d', description: '', listed: false, section: false },
+  { name: 'github', description: '', listed: false, section: false },   // alias: jumps to /contact, where the commit city lives
 ];
 
 export const listed = commands.filter((c) => c.listed);

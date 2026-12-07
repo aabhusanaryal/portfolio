@@ -1,9 +1,9 @@
 ---
 // The whole session: terminal (header, scroll log, prompt) and the stage. All text is real DOM.
 // Behaviour lives in src/lib/session/*. This file only renders.
-import { headline, paragraphs, email, portraits } from '../content/whoami';
+import { headline, paragraphs, email, portraits, links } from '../content/whoami';
 import { roles } from '../content/experience';
-import { accounts, grandTotal } from '../content/github';
+import { contributions } from '../content/github';
 import { shapes } from '../content/shapes';
 import { listed } from '../content/commands';
 import { themes, themeNames, defaultTheme } from '../content/themes';
@@ -21,7 +21,7 @@ const boot = {
   portraits: [portraits.kid, portraits.now],
   shapes,
   roles: roles.map((r) => ({ slug: r.slug, logo: r.logo, stack: r.stackShapes })),
-  accounts: accounts.map((a) => ({ user: a.user, days: a.days })),
+  city: { days: contributions.days },
   commands: listed.map((c) => ({ name: c.name, description: c.description })),
   themes,
 };
@@ -71,24 +71,17 @@ const boot = {
           )}
           <ul>{r.bullets.map((b) => <li set:html={b} />)}</ul>
           {r.stack && <p class="stackline">stack: {r.stack}</p>}
-          {i === roles.length - 1 && <p class="next" aria-hidden="true">↓ /github</p>}
+          {i === roles.length - 1 && <p class="next" aria-hidden="true">↓ /contact</p>}
         </article>
       ))}
 
-      <article class="page gh" data-sec="github" id="github">
-        <p class="cmd">$ /github</p>
-        <h2 class="heading">{grandTotal} contributions in the last year, across two accounts</h2>
-        {accounts.map((a) => (
-          <div class="acct">
-            <p class="acct-head"><a href={a.url}>{a.user}</a><span>{a.role}</span></p>
-            <dl>
-              <div><dt>total</dt><dd>{a.stats.total}</dd></div>
-              <div><dt>busiest day</dt><dd>{a.stats.busiest}</dd></div>
-              <div><dt>active days</dt><dd>{a.stats.active}</dd></div>
-              <div><dt>longest streak</dt><dd>{a.stats.longest}</dd></div>
-            </dl>
-          </div>
-        ))}
+      <article class="page contact" data-sec="contact" id="contact">
+        <p class="cmd">$ /contact</p>
+        <h2 class="heading">interested in building together?</h2>
+        <p>tell me what you're making. email is the best way to reach me.</p>
+        {email && <p class="mail"><a href={`mailto:${email}`}>{email}</a></p>}
+        <p class="links">{links.map((l, i) => <>{i > 0 && ' · '}<a href={l.href}>{l.label}</a></>)}</p>
+        <p class="meta">{contributions.totalText} contributions on <a href={contributions.url}>github</a> in the last year.</p>
       </article>
     </div>
 
@@ -123,15 +116,11 @@ const boot = {
       <canvas id="cv-experience" aria-hidden="true"></canvas>
       <p class="shape-label" id="shape-label" aria-hidden="true"></p>
     </div>
-    <div class="layer" data-layer="github">
-      <div class="cities">
-        {accounts.map((a, i) => (
-          <div class="city">
-            <canvas id={`cv-city-${i}`} role="img" aria-label={`${a.user}: ${a.total} contributions over the last year`}></canvas>
-            <p class="city-label">{a.user} <span>· {a.role}</span></p>
-            <div class="tip" id={`tip-${i}`} aria-hidden="true"><p></p><p></p></div>
-          </div>
-        ))}
+    <div class="layer" data-layer="contact">
+      <div class="city">
+        <canvas id="cv-city" role="img" aria-label={`${contributions.totalText} contributions over the last year`}></canvas>
+        <p class="city-label">the last year <span>· {contributions.totalText} contributions</span></p>
+        <div class="tip" id="tip" aria-hidden="true"><p></p><p></p></div>
       </div>
     </div>
   </div>

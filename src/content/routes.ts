@@ -14,7 +14,7 @@ export const views: View[] = [
     title: `/experience: ${r.company} · ${site}`,
     description: r.bullets[0]!.replace(/<[^>]+>/g, ''),
   })),
-  { path: '/github', section: 'github', title: `/github · ${site}`, description: `a year of commits across two github accounts.` },
+  { path: '/contact', section: 'contact', title: `/contact · ${site}`, description: `interested in building together? get in touch with ${site}.` },
 ];
 
 /** the address for a page in the log: section, and role inside /experience */

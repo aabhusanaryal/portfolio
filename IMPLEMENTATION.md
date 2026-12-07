@@ -6,8 +6,8 @@ Handoff document for building the real site. Read this, then `PLAN.md` (design h
 
 A personal portfolio for Aabhusan Aryal that reads like a terminal session. One page, two panes:
 
-- **Left (560px on desktop):** a terminal. It shows three commands in order, `/whoami`, `/experience`, `/github`, as pages you scroll through like a CV. A prompt at the bottom takes typed commands.
-- **Right:** a WebGL view that belongs to the current command. A glyph-shader portrait for `/whoami`, glyph-shader logos for `/experience`, and two 3D commit-graph cities for `/github`.
+- **Left (560px on desktop):** a terminal. It shows three commands in order, `/whoami`, `/experience`, `/contact`, as pages you scroll through like a CV. A prompt at the bottom takes typed commands.
+- **Right:** a WebGL view that belongs to the current command. A glyph-shader portrait for `/whoami`, glyph-shader logos for `/experience`, and two 3D commit-graph cities for `/contact`.
 
 The design is finished and approved on a prototype board. **The job is to port that board faithfully into an Astro site, not to redesign it.** Where this plan and the board disagree, the board wins; ask before changing behaviour.
 
@@ -49,7 +49,7 @@ src/
     Terminal.astro, Whoami.astro, Experience.astro, Github.astro, Prompt.astro, ThemePicker.astro, Stage.astro
   pages/
     index.astro        # the session
-    [...path].astro    # /whoami, /experience, /experience/<role>, /github: same session, that page first (see 7.8)
+    [...path].astro    # /whoami, /experience, /experience/<role>, /contact: same session, that page first (see 7.8)
     llms.txt.ts        # phase 5
     mcp.ts             # phase 5, prerender = false
   data/contributions/  # generated
@@ -70,7 +70,7 @@ Binding content rules (also in `PLAN.md`):
 - "Grade 7", not "age 12". "Revampthon" spelling. IntujiOS is "helped build". The ETL is "built", not "migrated".
 - Banned words: robust, leveraging, seamlessly, passionate. No status tags like `[active]`.
 - Intuji is one entry with a two-row timeline (senior software engineer, jul 2026 – now; software engineer, backend & ai, mar 2025 – jul 2026).
-- No helper or hint text anywhere ("scroll for the next role" and similar were removed on purpose). The only navigation hints are the `↓ /experience` and `↓ /github` lines at the foot of a section.
+- No helper or hint text anywhere ("scroll for the next role" and similar were removed on purpose). The only navigation hints are the `↓ /experience` and `↓ /contact` lines at the foot of a section.
 - Email: read from `PUBLIC_CONTACT_EMAIL` in `.env` (value `aabhusan@ary.al`). Add `.env.example`. Never hardcode any other address.
 
 ## 6. Assets
@@ -92,7 +92,7 @@ New logos go through `scripts/prep-logo.swift` (usage is in its header) to get a
 Every item below exists in the board's `Component` class. Port the logic; keep the numbers.
 
 ### 7.1 Sections and snap scroll
-- The terminal log is a vertical scroll container with `scroll-snap-type: y mandatory`. Pages: 1 for `/whoami`, 5 for `/experience` (one per role), 1 for `/github`. Each page has `scroll-snap-align: start; scroll-snap-stop: always; min-height: 100%`.
+- The terminal log is a vertical scroll container with `scroll-snap-type: y mandatory`. Pages: 1 for `/whoami`, 5 for `/experience` (one per role), 1 for `/contact`. Each page has `scroll-snap-align: start; scroll-snap-stop: always; min-height: 100%`.
 - On scroll (rAF-throttled), the page nearest the top decides the current section and role (`onScroll`, `enter`).
 - Entering a new section: header path changes (`aabhusan@tty: ~/experience`), the counter shows `02 / 05` only inside `/experience`, the right pane crossfades to that section's layer (opacity 280ms ease, scale .985 to 1 over 320ms `cubic-bezier(.23,1,.32,1)`), any active effect on the old section is cleared, and prompt output is cleared.
 - Each section opens with `$ /command` in the accent colour.
@@ -102,7 +102,7 @@ Every item below exists in the board's `Component` class. Port the logic; keep t
 Three stacked absolutely-positioned layers; only the current one is visible and takes pointer events.
 - **whoami:** letterfield with the two portrait masks. Hovering a paragraph calls `blendTo(age)` with that paragraph's `data-age` (0 = kid, 1 = now).
 - **experience:** letterfield with the logo and stack shapes. On entering a role: show its logo, then cycle its stack icons (first step after 2400ms, 1500ms per icon, 2600ms pause on the logo), stopping when the section is left (`activate`). In the default `glyphMode: 'context'`, a logo is drawn with that role's own text and an icon with its own name. Text is static: mount with `textCrawl: false`.
-- **github:** two commit-graph canvases stacked (personal, work), each with the username label and a hover tooltip (count + date). Mount options: `interaction: ['light']`, `view: '2d'`, `hover3d: true`, motion `ripple`. No slab label, no spotlight.
+- **contact:** one commit-graph canvas (both accounts merged by date at build time), labelled with the year's total, hover tooltip with count and date.
 - The stage canvases are `aria-hidden` (letterfield) or `role="img"` with a label (cities). All content exists as real DOM text on the left.
 
 ### 7.3 Hover 3D
@@ -111,10 +111,10 @@ Pointer over a pane tilts it into 3D; leaving returns it flat. Built into both e
 ### 7.4 Prompt and command menu
 - Input with placeholder `type /`. `/` from anywhere focuses it; `Esc` leaves it.
 - On focus, or while the text starts with `/`, a zsh-style list appears above the input with the listed commands and descriptions, filtered by what is typed. Arrow keys and Tab move the selection with no animation; Enter runs the selection (or the typed text if it is an exact command); mouse hover selects, mousedown runs.
-- Listed commands: `/whoami`, `/experience`, `/github`, `/theme`, `/help`, `/clear`.
-- `/whoami`, `/experience`, `/github` jump to that section **instantly** (set `scrollTop`, no smooth scroll: typed and keyed actions never animate).
+- Listed commands: `/whoami`, `/experience`, `/contact`, `/theme`, `/help`, `/clear`.
+- `/whoami`, `/experience`, `/contact` jump to that section **instantly** (set `scrollTop`, no smooth scroll: typed and keyed actions never animate).
 - `/help` prints the list. `/clear` removes prompt output. Unknown: `<cmd>: command not found. type / for the list`. Output renders in a small block above the prompt, not in the scroll log.
-- Hidden commands (work, never listed anywhere): `/fall` (alias `/gravity`), `/explode`, `/3d`, and keys `g`, `x`, `3`. On `/github`, `3` and `/3d` pin the cities in 3D; `Esc` unpins.
+- Hidden commands (work, never listed anywhere): `/fall` (alias `/gravity`), `/explode`, `/3d`, and keys `g`, `x`, `3`. On `/contact`, `3` and `/3d` pin the cities in 3D; `Esc` unpins.
 - With focus outside the input: `j` / `↓` / `PageDown` next page, `k` / `↑` / `PageUp` previous page, both instant.
 
 ### 7.5 Themes
@@ -142,7 +142,7 @@ Pointer over a pane tilts it into 3D; leaving returns it flat. Built into both e
 
 The URL always names what is on screen, so any view can be shared by copying the address bar.
 
-- Routes: `/` and `/whoami` (same view; `/` is canonical), `/experience`, `/experience/<role>` (`intuji`, `nescafe-dolce-gusto`, `108-capital`, `leapfrog`, `hostman`), `/github`. Each is a real prerendered page: the same session, opened with that page first in view. It must land there with no visible scroll from the top (set the scroll position before first paint).
+- Routes: `/` and `/whoami` (same view; `/` is canonical), `/experience`, `/experience/<role>` (`intuji`, `nescafe-dolce-gusto`, `108-capital`, `leapfrog`, `hostman`), `/contact`. Each is a real prerendered page: the same session, opened with that page first in view. It must land there with no visible scroll from the top (set the scroll position before first paint).
 - Whenever the current page changes, by scrolling, a typed command, the menu, or `j`/`k`, update the address with `history.replaceState` (not `pushState`: scrolling through a CV must not fill the back button). Update `document.title` to match (`/experience: intuji · aabhusan aryal`).
 - `/help`, `/clear`, `/theme` and the hidden commands never change the URL. The theme is a personal setting and stays out of it.
 - An unknown path renders the session at `/whoami` with the prompt output `<path>: command not found. type / for the list`, served with a 404 status.

@@ -1,6 +1,6 @@
 // The prompt, its zsh-style command menu, command handling, and page-level keys.
 // Ported from the board's run / matches / onKey / onRootKey.
-import { state, emit, $, type Boot } from './state';
+import { state, emit, on, $, type Boot } from './state';
 import { goSection, step } from './sections';
 import { activeLetterfield } from './stage';
 import { openThemes, pickTheme } from './themes';
@@ -10,7 +10,8 @@ let q = '';
 let sel = 0;
 let focused = false;
 
-const SECTIONS = ['whoami', 'experience', 'github'];
+const SECTIONS = ['whoami', 'experience', 'contact'];
+const ALIASES: Record<string, string> = { github: 'contact' };
 
 function print(cmd: string | null, text?: string) {
   const out = $('out');
@@ -22,7 +23,8 @@ function matches(boot: Boot) {
   const t = q.trim().toLowerCase(), want = t.startsWith('/') ? t : '/' + t;
   return boot.commands.filter((c) => !t || ('/' + c.name).startsWith(want));
 }
-const menuOpen = (boot: Boot) => focused && (!q || q.startsWith('/')) && matches(boot).length > 0;
+// the menu is for typing a command: it opens on '/', never on an empty prompt
+const menuOpen = (boot: Boot) => focused && q.startsWith('/') && matches(boot).length > 0;
 
 function renderMenu(boot: Boot) {
   const menu = $('cmd-menu'), m = matches(boot), show = menuOpen(boot);
@@ -50,7 +52,7 @@ function togglePin() { state.pinned = !state.pinned; emit('pin', state.pinned); 
 export function run(boot: Boot, raw: string) {
   const cmd = raw.trim(); if (!cmd) return;
   const [head, arg] = cmd.split(/\s+/), c = head!.toLowerCase();
-  const name = c.replace(/^\//, '');
+  const name = ALIASES[c.replace(/^\//, '')] ?? c.replace(/^\//, '');
 
   if (SECTIONS.includes(name) && c.startsWith('/')) { print(null); goSection(name); return; }
   if (c === '/clear') { print(null); return; }
@@ -65,7 +67,7 @@ export function run(boot: Boot, raw: string) {
   }
   const FX: Record<string, 'fall' | 'explode' | 'tilt'> = { '/fall': 'fall', '/gravity': 'fall', '/explode': 'explode', '/3d': 'tilt' };
   const fx = FX[c];
-  if (fx && state.section === 'github') {
+  if (fx && state.section === 'contact') {
     if (fx === 'tilt') { togglePin(); print(cmd, state.pinned ? '3d, pinned. run it again to let go.' : 'flat again.'); }
     else print(cmd, `nothing to ${fx === 'fall' ? 'drop' : 'blow up'} here.`);
     return;
@@ -90,7 +92,7 @@ export function initPrompt(boot: Boot) {
   input.addEventListener('focus', () => { focused = true; renderMenu(boot); });
   input.addEventListener('blur', () => { focused = false; renderMenu(boot); });
   input.addEventListener('keydown', (e) => {
-    const m = matches(boot), open = !q || q.startsWith('/');
+    const m = matches(boot), open = q.startsWith('/');
     if (open && m.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Tab')) {
       e.preventDefault();
       const d = e.key === 'ArrowUp' || (e.key === 'Tab' && e.shiftKey) ? -1 : 1;
@@ -98,8 +100,8 @@ export function initPrompt(boot: Boot) {
     }
     if (e.key === 'Enter') {
       const typed = input.value.trim(), pick = m[Math.min(sel, m.length - 1)];
-      submit(boot, open && pick && typed !== '/' + pick.name && (!typed || m.length) ? '/' + pick.name : typed);
-    } else if (e.key === 'Escape') { input.blur(); document.getElementById('tty')!.focus(); }
+      submit(boot, open && pick && typed !== '/' + pick.name && m.length ? '/' + pick.name : typed);
+    } else if (e.key === 'Escape') { print(null); input.blur(); document.getElementById('tty')!.focus(); }
   });
 
   // page-level keys, only when no field has focus
@@ -110,10 +112,10 @@ export function initPrompt(boot: Boot) {
     if (e.metaKey || e.ctrlKey || e.altKey || t.closest('input, textarea, button, a, [contenteditable]')) return;
     if (e.key === 'j' || e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); step(1); return; }
     if (e.key === 'k' || e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); step(-1); return; }
-    if (e.key === '/') { e.preventDefault(); input.focus(); return; }
+    if (e.key === '/') { e.preventDefault(); input.focus(); input.value = q = '/'; sel = 0; renderMenu(boot); return; }
     if (e.key === 't') { e.preventDefault(); openThemes(boot); return; }
     // easter eggs, never listed
-    if (state.section === 'github') {
+    if (state.section === 'contact') {
       if (e.key === '3' || (e.key === 'Escape' && state.pinned)) togglePin();
       return;
     }
@@ -123,6 +125,9 @@ export function initPrompt(boot: Boot) {
     if (fx && lf) state.effect = lf.effect(state.effect === fx ? null : fx);
     else if (e.key === 'Escape' && lf && state.effect) { lf.effect(null); state.effect = null; }
   });
+
+  // output is a reply to the last command; moving on through the story dismisses it
+  on('section', () => print(null)); on('role', () => print(null));
 
   if (boot.notFound) print(boot.notFound, `${boot.notFound}: command not found. type / for the list`);
 }

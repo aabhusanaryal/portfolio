@@ -1,12 +1,12 @@
 // The right pane: one layer per section. whoami = portrait letterfield, experience = logo letterfield,
-// github = two commit-graph cities. Ported from the board's componentDidMount / activate / mountCity.
+// contact = one commit-graph city (both accounts merged). Ported from the board's componentDidMount / activate / mountCity.
 import { mount as mountLetterfield, type Letterfield } from '../letterfield.js';
 import { mountCommitGraph, type CommitGraph } from '../commit-graph';
 import { state, on, emit, $, currentTheme, type Boot } from './state';
 
 let who: Letterfield | null = null;
 let exp: Letterfield | null = null;
-const cities: (CommitGraph | null)[] = [];
+let city: CommitGraph | null = null;
 let ids: Record<string, number> | null = null;
 let cycle = 0;
 
@@ -51,9 +51,9 @@ function activate(boot: Boot, i: number) {
   cycle = window.setTimeout(step, 2400);
 }
 
-function mountCity(boot: Boot, i: number) {
-  const a = boot.accounts[i]!, cv = $<HTMLCanvasElement>(`cv-city-${i}`), tip = $(`tip-${i}`), T = currentTheme(boot);
-  cities[i] = mountCommitGraph(cv, a.days, {
+function mountCity(boot: Boot) {
+  const cv = $<HTMLCanvasElement>('cv-city'), tip = $('tip'), T = currentTheme(boot);
+  city = mountCommitGraph(cv, boot.city.days, {
     palette: T.pal, bg: T.bg, hot: T.hot, interaction: ['light'], view: state.pinned ? '3d' : '2d', hover3d: true, motion: 'ripple',
     onHover: (day, x, y) => {
       if (!day) { delete tip.dataset.on; return; }
@@ -78,7 +78,7 @@ export function initStage(boot: Boot) {
       ids = {}; boot.shapes.forEach((s, i) => { ids![s.name] = list[i]!; });
       if (state.section === 'experience') activate(boot, state.role); else showShape(boot.roles[0]!.logo, { text: roleText(0) });
     });
-    boot.accounts.forEach((_, i) => mountCity(boot, i));
+    mountCity(boot);
   } catch (err) {
     console.error('stage failed, falling back to text only', err);
     document.documentElement.setAttribute('data-nogl', '');
@@ -99,8 +99,8 @@ export function initStage(boot: Boot) {
     const t = currentTheme(boot);
     who?.setColors({ palette: t.pal, bg: t.bg, bg2: t.panel });
     exp?.setColors({ palette: t.pal, bg: t.bg, bg2: t.panel });
-    cities.forEach((c) => c?.setColors({ palette: t.pal, bg: t.bg, hot: t.hot }));
+    city?.setColors({ palette: t.pal, bg: t.bg, hot: t.hot });
   });
-  on('pin', (onOff: boolean) => cities.forEach((c) => c?.set3D(onOff)));
+  on('pin', (onOff: boolean) => city?.set3D(onOff));
   emit('stage-ready');
 }

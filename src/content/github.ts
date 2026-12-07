@@ -1,26 +1,30 @@
-// /github: two accounts, stats computed at build time from the fetched calendars.
+// The commit city on /contact: both github accounts (personal and work) merged into one year, at build time.
 import personal from '../data/contributions/aabhusanaryal.json';
 import work from '../data/contributions/intuji-aabhusan.json';
 import type { CommitDay } from '../lib/commit-graph';
 
 interface Calendar { user: string; total: number; days: CommitDay[] }
+const calendars = [personal, work] as Calendar[];
 
-const fmt = (date: string) =>
-  new Date(date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).toLowerCase();
-
-function stats(c: Calendar) {
-  let longest = 0, run = 0, best = c.days[0]!;
-  for (const d of c.days) { run = d.count ? run + 1 : 0; longest = Math.max(longest, run); if (d.count > best.count) best = d; }
-  return {
-    total: c.total.toLocaleString('en'),
-    busiest: `${best.count}, ${fmt(best.date)}`,
-    active: `${c.days.filter((d) => d.count).length} of ${c.days.length}`,
-    longest: `${longest} day${longest === 1 ? '' : 's'}`,
-  };
+// sum each day across accounts (the fetch script keeps both calendars on the same dates)
+const byDate = new Map<string, CommitDay>();
+for (const c of calendars) for (const d of c.days) {
+  const m = byDate.get(d.date);
+  if (m) m.count += d.count; else byDate.set(d.date, { ...d });
 }
+const days = [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
 
-export const accounts = ([[personal, 'personal'], [work, 'work']] as [Calendar, string][]).map(([c, role]) => ({
-  user: c.user, role, url: `https://github.com/${c.user}`, days: c.days, total: c.total, stats: stats(c),
-}));
+// github-style levels: quartiles of the active days' counts
+const active = days.filter((d) => d.count).map((d) => d.count).sort((a, b) => a - b);
+const q = (p: number) => active[Math.min(active.length - 1, Math.floor(p * active.length))] ?? 1;
+const cut = [q(0.25), q(0.5), q(0.75)];
+for (const d of days) d.level = !d.count ? 0 : d.count <= cut[0]! ? 1 : d.count <= cut[1]! ? 2 : d.count <= cut[2]! ? 3 : 4;
 
-export const grandTotal = accounts.reduce((s, a) => s + a.total, 0).toLocaleString('en');
+const total = days.reduce((s, d) => s + d.count, 0);
+
+export const contributions = {
+  days,
+  total,
+  totalText: total.toLocaleString('en'),
+  url: `https://github.com/${personal.user}`,
+};

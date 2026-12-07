@@ -7,7 +7,7 @@ export interface Boot {
   portraits: string[];
   shapes: { name: string; url?: string; draw?: string }[];
   roles: { slug: string; logo: string; stack: string[] }[];
-  accounts: { user: string; days: import('../commit-graph').CommitDay[] }[];
+  city: { days: import('../commit-graph').CommitDay[] };
   commands: { name: string; description: string }[];
   themes: Record<string, Theme>;
 }
@@ -20,7 +20,7 @@ export const state = {
   theme: 'dusk',      // committed
   preview: null as string | null,
   effect: null as Effect,   // easter-egg effect on the current section's letterfield
-  pinned: false,            // /github cities pinned in 3d
+  pinned: false,            // /contact city pinned in 3d
 };
 
 export const currentTheme = (boot: Boot): Theme => boot.themes[state.preview ?? state.theme] ?? boot.themes.dusk!;

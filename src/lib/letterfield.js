@@ -169,6 +169,14 @@
     palIn.slice(0, 6).forEach(function (c, i) { palArr.set(hex(c), i * 3); });
     var bgA = new Float32Array(hex(opts.bg || '#000000')), bgB = new Float32Array(hex(opts.bg2 || opts.bg || '#000000'));
     var box = opts.box || [0.36, 0.06, 0.6, 0.86], fade = opts.fade == null ? 0.35 : opts.fade, stepped = !!opts.stepped;
+    /* the box is a share of the canvas; shrink it to the shape's own aspect so nothing is ever stretched */
+    function fitBox(m) {
+      var W = cv.width || 1, H = cv.height || 1, a = m ? (m.naturalWidth || m.width) / (m.naturalHeight || m.height) : MW / MH;
+      var bx = box[0], by = box[1], bw = box[2], bh = box[3], pw = bw * W, ph = bh * H;
+      if (pw / ph > a) { var nw = ph * a / W; bx += (bw - nw) / 2; bw = nw; }
+      else { var nh = pw / a / H; by += (bh - nh) / 2; bh = nh; }
+      return [bx, by, bw, bh];
+    }
 
     function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
     var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
@@ -274,7 +282,7 @@
       gl.uniform2f(U.uPtr, pos[0], pos[1]); gl.uniform1f(U.uT, tt * 1.2); gl.uniform1f(U.uCrawl, opts.textCrawl === false ? 0 : 1); gl.uniform1f(U.uMorph, morph); gl.uniform1f(U.uPtrAmp, amp);
       gl.uniform1f(U.uWave, wave); gl.uniform1f(U.uImgW, imgW); gl.uniform1f(U.uSlots, atlasRows);
       bindCfg(cfgA, U.uRampA, U.uLenA, U.uTxtA, U.uTLenA, U.uTA, 5); bindCfg(morphing || blending ? cfgB : cfgA, U.uRampB, U.uLenB, U.uTxtB, U.uTLenB, U.uTB, 6);
-      gl.uniform1f(U.uFade, fade); gl.uniform4f(U.uBox, box[0], box[1], box[2], box[3]); gl.uniform1i(U.uVar, variant); gl.uniform1i(U.uN, palN); gl.uniform1i(U.uMode, mode); gl.uniform3fv(U.uPal, palArr); gl.uniform3fv(U.uBg, bgA); gl.uniform3fv(U.uBg2, bgB);
+      gl.uniform1f(U.uFade, fade); var fb = fitBox(masks[era]); gl.uniform4f(U.uBox, fb[0], fb[1], fb[2], fb[3]); gl.uniform1i(U.uVar, variant); gl.uniform1i(U.uN, palN); gl.uniform1i(U.uMode, mode); gl.uniform3fv(U.uPal, palArr); gl.uniform3fv(U.uBg, bgA); gl.uniform3fv(U.uBg2, bgB);
       gl.uniform1i(U.uA, 0); gl.uniform1i(U.uB, 1); gl.uniform1i(U.uAtlas, 2);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, texA); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, texB);
       gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, atlasTex);
