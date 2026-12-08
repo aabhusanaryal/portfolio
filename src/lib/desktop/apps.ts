@@ -13,6 +13,7 @@ export interface DeskBoot {
   welcome: string;
   mail: { to: string; subject: string; body: string };
   landing: boolean;
+  open?: string;      // an item to open on arrival (a deep link such as /projects/khaata)
 }
 
 let B: DeskBoot;
@@ -48,6 +49,7 @@ export function openItem(id: string, from?: Element | null, o: OpenOpts = {}): W
     case 'computer': case 'folder': case 'drive': return browse(id, opts);
     case 'text': return notepad(it, opts);
     case 'swf': return message(`err-${id}`, it.label, `Cannot play '${it.label}'. The plug-in that ran it was switched off for good in 2020.`, 'warning', opts);
+    case 'app': return it.app === 'khaata' ? khaata(it, opts) : undefined;
     case 'sysfile': return message(`err-${id}`, it.label, `Windows cannot open '${it.label}'. It is a file the system uses.`, 'warning', opts);
     case 'image': return picture(it, opts);
     case 'pdf': return pdf(it, opts);
@@ -261,6 +263,17 @@ export function remove(id: string) {
 function restoreItem(id: string, from?: Element | null) {
   if (fs.restore(id)) return;
   if (ghosts.some((g) => g.id === id)) message('ghost', 'Recycle Bin', 'This item already exists.', 'warning', { from });
+}
+
+/* ---------- projects: a program of ours, loaded when it is first opened ---------- */
+function khaata(it: DesktopItem, o: OpenOpts) {
+  let demo: { pause(): void; resume(): void; destroy(): void } | null = null;
+  return open({ id: it.id, title: 'khaata (preview)', icon: it.icon,
+    onHide: () => demo?.pause(), onShow: () => demo?.resume(), onClose: () => demo?.destroy(),
+    body: (b) => {
+      b.classList.add('appbody');
+      import('../khaata/demo').then((m) => { if (b.isConnected) demo = m.mountKhaata(b, { frame: !matchMedia('(max-width: 760px)').matches }); });
+    } }, centred(900, 740), o);
 }
 
 /* ---------- Notepad ---------- */

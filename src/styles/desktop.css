@@ -298,3 +298,6 @@ html[data-intro] .layer[data-layer='contact'] .city { visibility: hidden; }
 .flash .pad .btn svg { width: 26px; height: 26px; }
 .flash .pad .btn[data-down] { transform: scale(.97); box-shadow: inset 1px 1px 3px rgba(0, 0, 0, .35); }
 .flash canvas { touch-action: none; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+
+/* ---- a program of ours fills its window ---- */
+.appbody { position: relative; background: #2b2a33; }

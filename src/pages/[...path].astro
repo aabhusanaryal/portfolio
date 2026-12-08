@@ -10,7 +10,7 @@ export function getStaticPaths() {
 const { view } = Astro.props;
 ---
 <Base title={view.title} description={view.description} path={view.path === '/' ? '/' : view.path}>
-  <Desktop landing={view.path === '/'}>
+  <Desktop landing={view.path === '/'} open={view.open}>
     <Session start={{ section: view.section, role: view.role }} />
   </Desktop>
 </Base>

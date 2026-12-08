@@ -1,5 +1,5 @@
 // Entry for the desktop: the terminal window, icons, start menu, clock, the landing, and the idle easter egg.
-import { initWM, adopt, centred, focus, restore, reduce, phone, icon, type Win } from './wm';
+import { initWM, adopt, centred, focus, restore, minimize, reduce, phone, icon, type Win } from './wm';
 import { initApps, openItem, requestDelete, itemMenu, onBin, setFatal, fs, type DeskBoot } from './apps';
 import { initCrash, crash } from './crash';
 import { muted, setMuted } from './sound';
@@ -191,6 +191,9 @@ if (boot.landing && !seen && !reduce()) {
   try { sessionStorage.setItem('xp-landed', '1'); } catch { /* private mode */ }
   land();
 }
+
+// a deep link to something on the desktop: the terminal steps aside and it opens
+if (boot.open) { minimize(term); openItem(boot.open, null, { instant: true }); }
 
 /* ---------- system32: deleting it crashes the desktop, which then starts again from the welcome line ---------- */
 initCrash(desk, () => {

@@ -5,11 +5,11 @@ import '../styles/desktop.css';
 import { items, system, startLinks, idleMinutes, welcome, mail } from '../content/desktop';
 import { root } from '../content/files';
 
-interface Props { landing: boolean }   // "/" plays the landing; deep links open the terminal maximised
-const { landing } = Astro.props;
+interface Props { landing: boolean; open?: string }   // "/" plays the landing; deep links open the terminal maximised
+const { landing, open } = Astro.props;
 
 const icon = (n: string, s: 16 | 32 = 32) => ({ src: `/icons/${n}-${s}.png`, srcset: `/icons/${n}-${s * 2}.png 2x`, width: s, height: s, alt: '' });
-const boot = { root, system, startLinks, idleMinutes, welcome, mail, landing };
+const boot = { root, system, startLinks, idleMinutes, welcome, mail, landing, open };
 const MIN = '<svg viewBox="0 0 11 11" aria-hidden="true"><rect x="2" y="8" width="6" height="2" fill="#fff"/></svg>';
 const MAX = '<svg viewBox="0 0 11 11" aria-hidden="true"><rect x="1.5" y="1.5" width="8" height="8" fill="none" stroke="#fff" stroke-width="1.4"/><rect x="1.5" y="1.5" width="8" height="2.2" fill="#fff"/></svg>';
 ---
@@ -69,7 +69,7 @@ const MAX = '<svg viewBox="0 0 11 11" aria-hidden="true"><rect x="1.5" y="1.5" w
       </div>
       <div class="sm-col r">
         <button type="button" role="menuitem" data-id="docs"><img {...icon('home')} />My Documents</button>
-        {['hikes', 'tinkering', 'computer'].map((id) => { const it = items.find((x) => x.id === id)!; return <button type="button" role="menuitem" data-id={id}><img {...icon(it.icon)} />{it.label}</button>; })}
+        {['projects', 'hikes', 'tinkering', 'computer'].map((id) => { const it = items.find((x) => x.id === id)!; return <button type="button" role="menuitem" data-id={id}><img {...icon(it.icon)} />{it.label}</button>; })}
         <button type="button" role="menuitem" data-id="props"><img {...icon('info')} />System Information</button>
         {startLinks.map((l) => <a role="menuitem" href={l.href} target="_blank" rel="noopener"><img {...icon('web')} />{l.label}</a>)}
       </div>

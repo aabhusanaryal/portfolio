@@ -2,6 +2,8 @@
 
 Status: built (Dec 2026): shell, viewers, phones, the game, the CV. Content still to come: the clipping scan, folder contents. Builds on the current Astro site (see IMPLEMENTATION.md). Nothing in the session (sections, prompt, themes, shaders, URLs) is thrown away; it moves inside a window.
 
+Added 8 Dec 2026 (spec: docs/superpowers/specs/2026-12-08-files-crash-khaata-design.md): one file tree behind the desktop and My Computer, delete to the Recycle Bin, the system32 crash, synthesized sounds with a working volume toggle, touch controls for the ball game, a 3D letterfield that follows a phone's tilt, and a projects folder with the Khaata demo (`/projects/khaata`).
+
 ## 1. The idea
 
 You land on an XP-era desktop: the computer a kid had in the late 2000s. A moment later the terminal window opens over it: `welcome to aabhusan's terminal`. The terminal holds the whole current site. Minimise it and you are looking at that kid's desktop: the newspaper clipping, the flash game, the game shortcuts, the folders of hikes and tinkering. The desktop is the "before"; the terminal is the "now". Same person.

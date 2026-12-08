@@ -1,6 +1,7 @@
 // The file tree behind the desktop and My Computer. One tree: the desktop, the explorer, the address bar
 // and the terminal all read it. `also` lists items that live in a second folder as well; link() in src/lib/desktop/fs.ts joins them up.
 import { items, type DesktopItem } from './desktop';
+import { khaataReadme, khaataShots } from './projects';
 
 const home = 'C:\\Documents and Settings\\aabhusan';
 const dir = (id: string, label: string, children: DesktopItem[] = [], extra: Partial<DesktopItem> = {}): DesktopItem =>
@@ -41,11 +42,20 @@ const c: DesktopItem = {
   ],
 };
 
+// projects: each one a folder with a readme and something to run
+items.find((x) => x.id === 'projects')!.children = [
+  dir('khaata', 'khaata', [
+    { id: 'khaata-demo', label: 'khaata.exe', icon: 'khaata', kind: 'app', app: 'khaata' },
+    { id: 'khaata-readme', label: 'readme.txt', icon: 'text', kind: 'text', text: khaataReadme },
+    dir('khaata-shots', 'screenshots', khaataShots.map(([id, label, caption]): DesktopItem => ({ id: `khaata-${id}`, label, icon: 'image', kind: 'image', type: 'PNG Image', src: `/projects/khaata/${id}.png`, caption }))),
+  ]),
+];
+
 const computer = items.find((x) => x.id === 'computer')!;
 computer.path = 'My Computer';
 computer.children = [
   dir('shared', 'Shared Documents', [], { icon: 'folder-shared', path: 'C:\\Documents and Settings\\All Users\\Documents' }),
-  dir('docs', "aabhusan's Documents", [], { icon: 'home', path: `${home}\\My Documents`, also: ['hikes', 'tinkering'] }),
+  dir('docs', "aabhusan's Documents", [], { icon: 'home', path: `${home}\\My Documents`, also: ['projects', 'hikes', 'tinkering'] }),
   c,
   { id: 'dvd', label: 'DVD-RAM Drive (D:)', icon: 'optical', kind: 'drive', path: 'D:', type: 'CD Drive' },
 ];
