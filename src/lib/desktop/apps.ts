@@ -272,7 +272,11 @@ function khaata(it: DesktopItem, o: OpenOpts) {
     onHide: () => demo?.pause(), onShow: () => demo?.resume(), onClose: () => demo?.destroy(),
     body: (b) => {
       b.classList.add('appbody');
-      import('../khaata/demo').then((m) => { if (b.isConnected) demo = m.mountKhaata(b, { frame: !matchMedia('(max-width: 760px)').matches }); });
+      import('../khaata/demo').then((m) => {
+        if (!b.isConnected) return;
+        demo = m.mountKhaata(b, { frame: !matchMedia('(max-width: 760px)').matches });
+        if (b.closest('.win')?.hasAttribute('data-min')) demo.pause();   // minimised before it loaded
+      });
     } }, centred(900, 740), o);
 }
 
@@ -400,8 +404,8 @@ function problem(w: Win, it: DesktopItem) {
     <div class="acts c"><button type="button" class="btn" data-a="yes">Yes</button><button type="button" class="btn" data-default data-a="no">No</button></div></div>`;
   b.querySelector('[data-a="no"]')!.addEventListener('click', () => close(w));
   b.querySelector('[data-a="yes"]')!.addEventListener('click', () => {
+    remove(it.id);                                 // closes this window too
     close(w);
-    remove(it.id);
   });
   b.querySelector<HTMLElement>('[data-a="no"]')!.focus();
 }

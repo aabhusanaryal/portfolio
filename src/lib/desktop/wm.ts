@@ -106,8 +106,11 @@ export function toggleMax(w: Win) {
   w.el.style.transformOrigin = '0 0';
   w.el.animate([{ transform: `translate(${before.left - after.left}px, ${before.top - after.top}px) scale(${before.width / after.width}, ${before.height / after.height})` }, { transform: 'none' }], { duration: 220, easing: EASE_IO });
 }
+const closing = new WeakSet<Win>();
 export function close(w: Win) {
   if (!w.closable) return minimize(w);
+  if (closing.has(w)) return;                    // already on its way out; a second close would drop another window from the list
+  closing.add(w);
   const done = () => { w.el.remove(); w.task?.remove(); wins.splice(wins.indexOf(w), 1); w.onClose?.(); refocus(); };
   if (reduce()) { done(); return; }
   w.el.style.transformOrigin = 'center';

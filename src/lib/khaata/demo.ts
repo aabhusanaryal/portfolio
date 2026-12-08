@@ -58,7 +58,8 @@ export function mountKhaata(host: HTMLElement, opts: { frame: boolean; onStep?: 
 
   /* ---- moving between screens ---- */
   function show(html: string, animate = true) {
-    const old = view.firstElementChild as HTMLElement | null, next = document.createElement('div');
+    const stale = [...view.children] as HTMLElement[], old = stale.pop() ?? null, next = document.createElement('div');
+    stale.forEach((p) => p.remove());               // pages still fading out from an earlier switch
     next.className = 'kh-page'; next.innerHTML = html;
     view.appendChild(next);
     if (old) {
@@ -80,7 +81,7 @@ export function mountKhaata(host: HTMLElement, opts: { frame: boolean; onStep?: 
 
   /* ---- the demo taps for you when you don't ---- */
   let idle = 0;
-  const arm = (ms = IDLE) => { clearTimeout(idle); timers.delete(idle); if (!paused && !dead) idle = later(auto, ms); };
+  const arm = (ms = IDLE) => { clearTimeout(idle); timers.delete(idle); if (!paused && !dead && !document.hidden) idle = later(auto, ms); };
   function ripple(el: HTMLElement) {
     const r = el.getBoundingClientRect(), s = screen.getBoundingClientRect(), k = s.width / screen.offsetWidth || 1, dot = document.createElement('i');
     dot.className = 'kh-ghost'; dot.style.left = `${(r.left + r.width / 2 - s.left) / k}px`; dot.style.top = `${(r.top + r.height / 2 - s.top) / k}px`;
@@ -117,7 +118,7 @@ export function mountKhaata(host: HTMLElement, opts: { frame: boolean; onStep?: 
       }, animate ? 700 : 0);
     } else if (n === 2) show(S.txn(), animate);
     else if (n === 3) show(S.viewfinder(), animate);
-    else if (n === 4) enterWho(animate, false);
+    else if (n === 4) { had = all(); enterWho(animate, false); }
     else if (n === 5) { had = { ...all(), ...FINAL }; enterWho(animate, true); }
     else if (n === 6) {
       had = { ...all(), ...FINAL };
@@ -201,7 +202,7 @@ export function mountKhaata(host: HTMLElement, opts: { frame: boolean; onStep?: 
   const onInput = () => { if (step === 6) arm(HOLD * 2); else if (!scanning && target()) arm(); };
   root.addEventListener('click', onClick);
   root.addEventListener('pointerdown', onInput); root.addEventListener('keydown', onInput);
-  const onVis = () => { if (document.hidden) clearTimeout(idle); else if (!paused) arm(); };
+  const onVis = () => { if (document.hidden) clearTimeout(idle); else if (!paused) arm(step === 6 ? HOLD : IDLE); };
   document.addEventListener('visibilitychange', onVis);
 
   fit(); go(1, false);
@@ -209,7 +210,7 @@ export function mountKhaata(host: HTMLElement, opts: { frame: boolean; onStep?: 
     goto: (n) => go(Math.max(1, Math.min(6, n)), false),
     restart,
     pause() { paused = true; clearTimeout(idle); },
-    resume() { if (!paused) return; paused = false; arm(); },
+    resume() { if (!paused) return; paused = false; arm(step === 6 ? HOLD : IDLE); },
     destroy() { dead = true; clear(); ro.disconnect(); document.removeEventListener('visibilitychange', onVis); host.innerHTML = ''; },
   };
 }
