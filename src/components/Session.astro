@@ -1,7 +1,7 @@
 ---
 // The whole session: terminal (header, scroll log, prompt) and the stage. All text is real DOM.
 // Behaviour lives in src/lib/session/*. This file only renders.
-import { headline, paragraphs, email, portraits, links, portraitWord } from '../content/whoami';
+import { headline, paragraphs, aside, email, portraits, links, portraitWord } from '../content/whoami';
 import { roles } from '../content/experience';
 import { contributions } from '../content/github';
 import { shapes } from '../content/shapes';
@@ -64,6 +64,7 @@ const boot = {
         <p class="cmd" id="whoami-cmd">$ <span class="arg">/whoami</span></p>
         <h1 class="heading">{headline}</h1>
         {paragraphs.map((p) => <p class="p" data-age={p.age} set:html={withLinks(p)} />)}
+        <p class="p aside">{aside}</p>
         {email && <p>say hello: <a href={`mailto:${email}`}>{email}</a></p>}
         <p class="next" aria-hidden="true">↓ /experience</p>
       </article>

@@ -2,7 +2,7 @@
 import { roles } from './experience';
 import { headline, name } from './whoami';
 
-export interface View { path: string; section: string; role?: number; title: string; description: string; open?: string }   // open: a desktop item shown on arrival
+export interface View { path: string; section: string; role?: number; title: string; description: string; open?: string; image?: string }   // image: link preview, default /og/home.png   // open: a desktop item shown on arrival
 
 const site = name;
 export const views: View[] = [
@@ -14,7 +14,7 @@ export const views: View[] = [
     title: `/experience: ${r.company} · ${site}`,
     description: r.bullets[0]!.replace(/<[^>]+>/g, ''),
   })),
-  { path: '/projects/khaata', section: 'whoami', open: 'khaata-demo', title: `khaata · ${site}`, description: 'khaata turns bank messages into a record of what you spent. try splitting a restaurant bill by scanning the receipt.' },
+  { path: '/projects/khaata', section: 'whoami', open: 'khaata-demo', image: '/og/khaata.png', title: `khaata · ${site}`, description: 'khaata turns bank messages into a record of what you spent. try splitting a restaurant bill by scanning the receipt.' },
   { path: '/contact', section: 'contact', title: `/contact · ${site}`, description: `interested in building together? get in touch with ${site}.` },
 ];
 

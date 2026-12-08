@@ -13,6 +13,9 @@ export const paragraphs: { age: number; text: string; links?: { phrase: string; 
   { age: 1, text: 'most of my code is written with ai now. what to build, and what to throw away, is still my call. i think good engineering starts with a curious mind.' },
 ];
 
+// a nudge under the paragraphs: the terminal is one window on a desktop worth exploring
+export const aside = 'this terminal is one window on an old desktop. minimise it and look around: most things open, and anything can be deleted.';
+
 export const email: string = import.meta.env.PUBLIC_CONTACT_EMAIL ?? '';
 // a word hidden once among the portrait's letters; PUBLIC_PORTRAIT_WORD, empty for none
 export const portraitWord: string = (import.meta.env.PUBLIC_PORTRAIT_WORD ?? '').trim();

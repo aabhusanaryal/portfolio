@@ -5,7 +5,7 @@ import Desktop from '../components/Desktop.astro';
 import { headline, name } from '../content/whoami';
 const missing = Astro.url.pathname;
 ---
-<Base title={`not found · ${name}`} description={headline} path="/">
+<Base title={`not found · ${name}`} description={headline} path="/" noindex>
   <Desktop landing={false}>
     <Session start={{ section: 'whoami' }} notFound={missing} />
   </Desktop>

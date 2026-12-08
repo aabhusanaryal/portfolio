@@ -2,9 +2,22 @@
 import '../styles/global.css';
 import { themes, defaultTheme, themeVars } from '../content/themes';
 
-interface Props { title: string; description: string; path: string }
-const { title, description, path } = Astro.props;
+import { name, headline, links } from '../content/whoami';
+
+interface Props { title: string; description: string; path: string; image?: string; noindex?: boolean }
+const { title, description, path, image = '/og/home.png', noindex = false } = Astro.props;
 const canonical = new URL(path, Astro.site).href;
+const preview = new URL(image, Astro.site).href;
+const imageAlt = image.includes('khaata')
+  ? 'The Khaata demo: a phone showing a payment beside a paper restaurant bill, on an old desktop.'
+  : "aabhusan's terminal open on an old desktop, with a portrait drawn in letters.";
+// who this site is about, for search engines
+const person = JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'Person',
+  name: 'Aabhusan Aryal', alternateName: name, url: new URL('/', Astro.site).href, image: new URL('/shapes/portrait-now.png', Astro.site).href,
+  jobTitle: 'Senior Software Engineer', worksFor: { '@type': 'Organization', name: 'Intuji' },
+  description: headline, sameAs: links.map((l) => l.href),
+});
 const t = themes[defaultTheme]!;
 const vars = Object.entries(themeVars(t)).map(([k, v]) => `${k}:${v}`).join(';');
 // the saved theme is applied before first paint so there is no flash of dusk
@@ -21,11 +34,31 @@ document.documentElement.setAttribute('data-js','');})();`;
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="theme-color" content={t.bg} />
-    <meta property="og:type" content="website" />
+    <meta name="author" content="Aabhusan Aryal" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/png" sizes="16x16" href="/icons/terminal-16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/terminal-32.png" />
+    <link rel="apple-touch-icon" href="/icons/terminal-64.png" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <meta property="og:type" content={path === '/' ? 'profile' : 'website'} />
+    <meta property="og:site_name" content={name} />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={preview} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    {path === '/' && <meta property="profile:first_name" content="Aabhusan" />}
+    {path === '/' && <meta property="profile:last_name" content="Aryal" />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={preview} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    {path === '/' && <script type="application/ld+json" set:html={person} />}
     <script is:inline set:html={themeBoot} />
   </head>
   <body>

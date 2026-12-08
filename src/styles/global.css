@@ -180,3 +180,4 @@ html[data-nogl] .terminal { width: 100%; border-right: 0; }
 @media (prefers-reduced-motion: reduce) {
   .p, .layer, .tip, .themebtn, .themes { transition: none; }
 }
+.aside { color: var(--muted); }
