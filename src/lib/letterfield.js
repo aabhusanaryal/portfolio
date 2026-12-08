@@ -42,12 +42,28 @@
       c.lineWidth = 12; c.strokeStyle = '#fff'; c.beginPath(); c.moveTo(78, 128); c.lineTo(38, 136); c.stroke();
       c.beginPath(); c.moveTo(14, 98); c.quadraticCurveTo(44, 140, 20, 190); c.lineTo(42, 190); c.quadraticCurveTo(62, 140, 34, 98); c.closePath(); c.fill();
     },
-    cup: function (c) {
+    cup: function (c) {             // a cup, and a coffee capsule beside it
+      c.save(); c.translate(2, 28); c.scale(0.7, 0.7);
       rr(c, 62, 70, 112, 112, 10); c.fillStyle = '#000'; rr(c, 74, 70, 88, 10, 2); c.fillStyle = '#fff';
       c.lineWidth = 14; c.strokeStyle = '#fff'; c.beginPath(); c.arc(178, 118, 24, -1.3, 1.3); c.stroke();
       rr(c, 40, 184, 156, 12, 6);
       c.lineWidth = 7; [92, 118, 144].forEach(function (x) { c.beginPath(); c.moveTo(x, 58); c.bezierCurveTo(x - 12, 44, x + 12, 34, x, 18); c.stroke(); });
+      c.restore();
+      rr(c, 160, 88, 84, 11, 5);             // capsule rim
+      c.beginPath(); c.moveTo(168, 101); c.lineTo(236, 101); c.lineTo(226, 154); c.quadraticCurveTo(224, 165, 213, 165);
+      c.lineTo(191, 165); c.quadraticCurveTo(180, 165, 178, 154); c.closePath(); c.fill();
+      c.fillStyle = '#000'; rr(c, 174, 118, 56, 6, 2); c.fillStyle = '#fff';
     },
+    tree: function (c) {            // a tree inside a gear, bold enough to read at letter size
+      var cx = 128, cy = 103, i, a;
+      for (i = 0; i < 10; i++) { a = i * Math.PI / 5; c.save(); c.translate(cx, cy); c.rotate(a); rr(c, -13, -99, 26, 20, 2); c.restore(); }
+      c.lineWidth = 11; c.beginPath(); c.arc(cx, cy, 80, 0, 7); c.stroke();
+      [[128, 66, 25], [103, 84, 19], [153, 84, 19], [128, 90, 20]].forEach(function (b) { c.beginPath(); c.arc(b[0], b[1], b[2], 0, 7); c.fill(); });
+      c.beginPath(); c.moveTo(122, 96); c.lineTo(134, 96); c.lineTo(137, 138); c.lineTo(119, 138); c.closePath(); c.fill();   // trunk
+      c.lineWidth = 7; c.lineCap = 'round';
+      [[92, 152], [108, 162], [128, 166], [148, 162], [164, 152]].forEach(function (r) { c.beginPath(); c.moveTo(128, 134); c.quadraticCurveTo((128 + r[0]) / 2, 140, r[0], r[1]); c.stroke(); });
+    },
+    express: function (c) { c.font = '700 150px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('ex', 128, 96); },
     n108: function (c) { c.font = '700 120px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('108', 128, 108); },
     hostman: function (c) { c.font = '700 200px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('h', 128, 100); },
     flash: function (c) { c.font = 'italic 700 230px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('f', 128, 112); },

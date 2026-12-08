@@ -10,6 +10,7 @@ export interface Role {
   bullets: string[];
   stack?: string;          // the "stack:" line
   logo: string;
+  fieldText?: string;      // words the logo is drawn with: the company name and a few keywords
   stackShapes: string[];
 }
 
@@ -19,7 +20,7 @@ export const roles: Role[] = [
     company: 'intuji',
     timeline: [
       { title: 'senior software engineer', dates: 'jul 2026 – now' },
-      { title: 'software engineer, backend & ai', dates: 'mar 2025 – jul 2026' },
+      { title: 'software engineer', dates: 'mar 2025 – jul 2026' },
     ],
     bullets: [
       'i lead client projects from the first call to production.',
@@ -30,6 +31,7 @@ export const roles: Role[] = [
     ],
     stack: 'laravel · postgresql · node · nest.js · supabase · next.js · react',
     logo: 'intuji',
+    fieldText: 'intuji etl healthcare data b2b ordering erp intujios mcp servers',
     stackShapes: ['laravel', 'postgresql', 'node', 'nest.js', 'supabase', 'next.js', 'react'],
   },
   {
@@ -38,12 +40,13 @@ export const roles: Role[] = [
     title: 'full-stack developer',
     dates: 'apr – jun 2026 · freelance',
     bullets: [
-      'helped build its online store in thailand, a headless shopify store. four of us, nine weeks, a fixed launch date. it launched on the date.',
-      'i built the promotions engine: buy-x-get-y, stacked discounts, once-per-customer rules, with cart totals reconciled against the payment charge.',
-      'also the subscription builder, member pages, flash sales, and the thai and english versions.',
+      'helped build its online store in thailand. three of us, nine weeks, a fixed launch date. it launched on the date.',
+      'the store is headless: shopify runs the catalogue, checkout and payments. a next.js storefront sits in front of it.',
+      'i worked across both sides: storefront pages in react and typescript, and a small prisma and postgresql service behind them.',
     ],
     stack: 'next.js · react · typescript · shopify · prisma · postgresql',
     logo: 'coffee',
+    fieldText: 'a global coffee brand thailand headless shopify storefront nine weeks',
     stackShapes: ['next.js', 'react', 'typescript', 'shopify', 'prisma'],
   },
   {
@@ -52,13 +55,15 @@ export const roles: Role[] = [
     title: 'software developer',
     dates: 'nov 2023 – may 2024',
     bullets: [
-      'the firm ran many wallets, and many people needed to use them. sharing private keys would have put the funds at risk.',
-      'i built one place to hold the keys and manage who can use which wallet, and a browser extension people sign in to. defi apps see it as an ordinary wallet.',
-      'also apis over on-chain data, and research dashboards.',
+      "built a central key manager for the firm's wallets. the private keys live in one place, and it controls who can sign with which wallet.",
+      "built the browser extension that goes with it. people log in with their own credentials and sign transactions, and the key is never on their computer.",
+      "to defi apps the extension looks like any other wallet. it works as a proxy for the keys.",
+      "also built apis over on-chain data, and research dashboards.",
     ],
-    stack: 'react · next.js',
+    stack: 'node · express · react · next.js',
     logo: '108 capital',
-    stackShapes: ['react', 'next.js'],
+    fieldText: '108 capital defi fundamental analysis on-chain data key manager wallets',
+    stackShapes: ['node', 'express', 'react', 'next.js'],
   },
   {
     slug: 'leapfrog',
@@ -71,6 +76,7 @@ export const roles: Role[] = [
       'our team won revampthon, the closing hackathon.',
     ],
     logo: 'leapfrog',
+    fieldText: 'leapfrog technology student partner #60daysoflearning tweet tracker revampthon',
     stackShapes: [],
   },
   {
@@ -80,6 +86,7 @@ export const roles: Role[] = [
     dates: '2019 – 2020',
     bullets: ['brought in the first 120+ users in four months, from reddit.'],
     logo: 'hostman',
+    fieldText: 'hostman reddit first users growth',
     stackShapes: [],
   },
 ];

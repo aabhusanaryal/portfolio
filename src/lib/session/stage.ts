@@ -22,8 +22,9 @@ export function activeLetterfield(): Letterfield | null {
   return state.section === 'whoami' ? who : state.section === 'experience' ? exp : null;
 }
 
-/** what the experience stage draws a shape with: a logo uses that role's own words, an icon its own name */
-function roleText(i: number): string {
+/** what the experience stage draws a shape with: a logo uses that role's fieldText or its own words, an icon its own name */
+function roleText(i: number, boot?: Boot): string {
+  const own = boot?.roles[i]?.fieldText; if (own) return own;
   const el = document.querySelector<HTMLElement>(`.job[data-i="${i}"]`);
   if (!el) return '';
   return `${el.querySelector('h2')?.textContent ?? ''} ${el.querySelector('ul')?.textContent ?? ''}`.replace(/\s+/g, ' ').trim();
@@ -39,13 +40,13 @@ function showShape(name: string, cfg: { text?: string }) {
 function activate(boot: Boot, i: number) {
   clearTimeout(cycle);
   const r = boot.roles[i]; if (!r) return;
-  showShape(r.logo, { text: roleText(i) });
+  showShape(r.logo, { text: roleText(i, boot) });
   if (!r.stack.length) return;
   const seq = [...r.stack, r.logo]; let k = 0;
   const step = () => {
     if (state.section !== 'experience' || state.role !== i) return;
     const name = seq[k]!, isLogo = k === seq.length - 1;
-    showShape(name, { text: isLogo ? roleText(i) : `${name} </> ` });
+    showShape(name, { text: isLogo ? roleText(i, boot) : `${name} </> ` });
     k = (k + 1) % seq.length;
     cycle = window.setTimeout(step, k === 0 ? 2600 : 1500);
   };
@@ -77,7 +78,7 @@ export function initStage(boot: Boot) {
       box: [0.08, 0.17, 0.84, 0.64], cell: [10, 15], fade: 1, wave: 0.6, morphMs: 650, host: document.querySelector<HTMLElement>('[data-layer="experience"]')! });
     exp.loadShapes(boot.shapes.map((s) => (s.draw ? { draw: s.draw } : { url: s.url!, pad: 0.72 }))).then((list) => {
       ids = {}; boot.shapes.forEach((s, i) => { ids![s.name] = list[i]!; });
-      if (state.section === 'experience') activate(boot, state.role); else showShape(boot.roles[0]!.logo, { text: roleText(0) });
+      if (state.section === 'experience') activate(boot, state.role); else showShape(boot.roles[0]!.logo, { text: roleText(0, boot) });
     });
     sky = mountLetterfield($<HTMLCanvasElement>('cv-contact'), { ...base, hoverTilt: false, autoplay: false, blank: true,
       cell: [10, 15], fade: 1, wave: 0.6, host: document.querySelector<HTMLElement>('[data-layer="contact"]')! });

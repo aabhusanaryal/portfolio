@@ -7,7 +7,7 @@ export interface Boot {
   portraits: string[];
   portraitWord: string;
   shapes: { name: string; url?: string; draw?: string }[];
-  roles: { slug: string; logo: string; stack: string[] }[];
+  roles: { slug: string; logo: string; stack: string[]; fieldText?: string }[];
   city: { days: import('../commit-graph').CommitDay[] };
   commands: { name: string; description: string }[];
   themes: Record<string, Theme>;

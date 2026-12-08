@@ -22,7 +22,7 @@ const boot = {
   portraits: [portraits.kid, portraits.now],
   portraitWord,
   shapes,
-  roles: roles.map((r) => ({ slug: r.slug, logo: r.logo, stack: r.stackShapes })),
+  roles: roles.map((r) => ({ slug: r.slug, logo: r.logo, stack: r.stackShapes, fieldText: r.fieldText })),
   city: { days: contributions.days },
   commands: listed.map((c) => ({ name: c.name, description: c.description })),
   themes,

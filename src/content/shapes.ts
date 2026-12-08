@@ -2,7 +2,7 @@
 export const shapes: { name: string; url?: string; draw?: string }[] = [
   { name: 'intuji', url: '/shapes/intuji.svg' },
   { name: 'leapfrog', url: '/shapes/leapfrog.svg' },
-  { name: '108 capital', url: '/shapes/108capital.png' },
+  { name: '108 capital', draw: 'tree' },
   { name: 'hostman', url: '/shapes/hostman.png' },
   { name: 'coffee', draw: 'cup' },
   { name: 'laravel', url: '/shapes/laravel.svg' },
@@ -15,6 +15,7 @@ export const shapes: { name: string; url?: string; draw?: string }[] = [
   { name: 'shopify', url: '/shapes/shopify.svg' },
   { name: 'prisma', url: '/shapes/prisma.svg' },
   { name: 'node', url: '/shapes/nodedotjs.svg' },
+  { name: 'express', draw: 'express' },
   { name: 'nest.js', url: '/shapes/nestjs.svg' },
   { name: 'supabase', url: '/shapes/supabase.svg' },
 ];
