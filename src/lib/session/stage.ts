@@ -3,6 +3,7 @@
 import { mount as mountLetterfield, type Letterfield } from '../letterfield.js';
 import { mountCommitGraph, type CommitGraph } from '../commit-graph';
 import { state, on, emit, $, currentTheme, type Boot } from './state';
+import { initGyro } from './gyro';
 
 let who: Letterfield | null = null;
 let exp: Letterfield | null = null;
@@ -107,5 +108,6 @@ export function initStage(boot: Boot) {
     city?.setColors({ palette: t.pal, bg: t.bg, hot: t.hot });
   });
   on('pin', (onOff: boolean) => city?.set3D(onOff));
+  initGyro([who, exp].filter((f): f is Letterfield => !!f), activeLetterfield);
   emit('stage-ready');
 }

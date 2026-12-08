@@ -80,7 +80,7 @@ export function mountBallGame(host, opts = {}) {
     if (keys.up && !b.held) b.want = BUFFER;
     b.held = !!keys.up;
     if (b.want > 0) b.want--;
-    if (b.want && b.ground) { b.vy = JUMP; b.ground = 0; b.want = 0; }
+    if (b.want && b.ground) { b.vy = JUMP; b.ground = 0; b.want = 0; if (opts.onJump) opts.onJump(); }
     if (!keys.up && b.vy < CUT) b.vy = CUT;
 
     // fall, landing on tops and bumping undersides
@@ -174,7 +174,7 @@ export function mountBallGame(host, opts = {}) {
     buttons = [];
     backdrop();
     if (scene === 'menu') {
-      title('the ball game', 'arrow keys to move, up to jump');
+      title('the ball game', opts.touch ? 'use the buttons to move and jump' : 'arrow keys to move, up to jump');
       drawBall(W / 2, 250);
       button('new game', W / 2 - 90, 280, 180, 50, newGame);
       g.fillStyle = '#888'; g.font = font(11); g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -221,6 +221,7 @@ export function mountBallGame(host, opts = {}) {
     const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height;
     const b = buttons.find((b) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
     if (b) b.act();
+    else if (opts.touch && scene !== 'stage') newGame();   // on a phone, a tap anywhere starts the game
     cv.focus({ preventScroll: true });
   };
   cv.addEventListener('keydown', down); cv.addEventListener('keyup', up); cv.addEventListener('blur', () => { keys = {}; });
@@ -231,5 +232,7 @@ export function mountBallGame(host, opts = {}) {
   function stop() { running = false; cancelAnimationFrame(raf); keys = {}; }
   resize(); start();
   if (opts.autofocus) cv.focus({ preventScroll: true });
-  return { start, stop, destroy() { stop(); ro.disconnect(); cv.remove(); }, canvas: cv, state: () => ({ scene, stage, ball: { ...ball }, hp, score }) };
+  // on-screen buttons call this: the same state the keyboard sets
+  const press = (dir, on) => { keys[dir] = !!on; };
+  return { start, stop, press, destroy() { stop(); ro.disconnect(); cv.remove(); }, canvas: cv, state: () => ({ scene, stage, ball: { ...ball }, hp, score }) };
 }

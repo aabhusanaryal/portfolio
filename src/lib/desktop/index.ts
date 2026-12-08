@@ -162,10 +162,9 @@ function armIntro() {
 if (root.hasAttribute('data-intro')) armIntro();
 // /clear: the screen goes back to the welcome line until the next key
 // phrases in the terminal that open a desktop item (the clipping, the game)
-document.addEventListener('click', (e) => {
-  const b = (e.target as Element | null)?.closest<HTMLElement>('.plink[data-open]');
-  if (b) openItem(b.dataset.open!, b);
-});
+const plink = (e: Event) => (e.target as Element | null)?.closest<HTMLElement>('.plink[data-open]');
+document.addEventListener('click', (e) => { const b = plink(e); if (b) openItem(b.dataset.open!, b); });
+document.addEventListener('keydown', (e) => { const b = plink(e); if (b && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); openItem(b.dataset.open!, b); } }, true);
 document.addEventListener('tty:clear', () => {
   if (root.hasAttribute('data-intro')) return;
   const lg = document.getElementById('log');

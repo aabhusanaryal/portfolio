@@ -284,7 +284,7 @@
     function resize() {
       dpr = Math.min(1.5, window.devicePixelRatio || 1);
       cv.width = Math.max(1, Math.round(cv.clientWidth * dpr)); cv.height = Math.max(1, Math.round(cv.clientHeight * dpr));
-      gl.viewport(0, 0, cv.width, cv.height); buildAtlas(); dirty = true; if (fx) { fx = null; phase = ''; }
+      gl.viewport(0, 0, cv.width, cv.height); buildAtlas(); dirty = true; if (fx) { var was = fx; fx = null; phase = ''; if (was === 'tilt' && pinned) startFx('tilt'); }
     }
     var ro = new ResizeObserver(resize); ro.observe(cv);
 
@@ -418,9 +418,10 @@
       if (fx === 'tilt' || phase === 'home' && yaw * yaw + pitch * pitch + ent > 1e-4) {
         var on = fx === 'tilt' && phase !== 'home';
         var turn = imgW ? PHOTO_TURN : 1;   // photos turn less with the pointer
-        var yT = !on ? 0 : tgt[0] > -999 ? (tgt[0] / cv.width - .5) * 1.3 * turn : Math.sin(fxT * .5) * .4 * turn;
-        var pT = !on ? 0 : tgt[0] > -999 ? -(tgt[1] / cv.height - .5) * 0.9 * turn : Math.sin(fxT * .37) * .15 * turn;
-        var ks = on ? 60 : 110, cs = 2 * Math.sqrt(ks);   // in ~850ms, out ~600ms: leaving is quicker
+        var outside = ext && performance.now() - extAt < 400;   // a phone's tilt or a finger is steering (setTilt)
+        var yT = !on ? 0 : outside ? ext[0] : tgt[0] > -999 ? (tgt[0] / cv.width - .5) * 1.3 * turn : Math.sin(fxT * .5) * .4 * turn;
+        var pT = !on ? 0 : outside ? ext[1] : tgt[0] > -999 ? -(tgt[1] / cv.height - .5) * 0.9 * turn : Math.sin(fxT * .37) * .15 * turn;
+        var ks = !on ? 110 : outside && extFast ? 260 : 60, cs = 2 * Math.sqrt(ks);   // in ~850ms, out ~600ms: leaving is quicker; a dragging finger is followed closely
         vyaw += (ks * (yT - yaw) - cs * vyaw) * dt; yaw += vyaw * dt;
         vpitch += (ks * (pT - pitch) - cs * vpitch) * dt; pitch += vpitch * dt;
         vent += (ks * ((on ? 1 : 0) - ent) - cs * vent) * dt; ent += vent * dt;
@@ -472,7 +473,16 @@
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, N);
       gl.disable(gl.BLEND); gl.bindVertexArray(null); gl.useProgram(pr);
     }
-    var pinned = false, hoverT = 0;
+    var pinned = false, hoverT = 0, ext = null, extAt = 0, extFast = false;
+    /* steer the 3D view from outside (radians): a gyroscope, or a finger with `fast` */
+    function setTilt(y, p, fast) { ext = [y, p]; extAt = performance.now(); extFast = !!fast; }
+    /* 3D on and staying on, or off. unlike effect('tilt') this does not toggle */
+    function set3D(on) {
+      if (reduce) return;
+      pinned = !!on;
+      if (on) { if (!(fx === 'tilt' && phase !== 'home')) startFx('tilt'); }
+      else if (fx === 'tilt' && phase !== 'home') endFx();
+    }
     function effect(name) {
       if (reduce) return null;
       if (name == null || name === fx && phase !== 'home') { pinned = false; endFx(); return null; }
@@ -537,6 +547,7 @@
       /* swap the glyph config of what is on screen now, without a shape morph */
       setGlyphs: function (cfg) { cfgA = cfgB = cfg || cfgFor(era); },
       blendTo: function (m) { blendT = Math.max(0, Math.min(1, m)); },
+      setTilt: setTilt, set3D: set3D, canvas: cv,
       destroy: function () { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); host.removeEventListener('pointermove', pm); host.removeEventListener('pointerleave', pl); host.removeEventListener('pointerdown', onDown); clearTimeout(hoverT); if (hoverOK) { host.removeEventListener('pointerenter', hEnter); host.removeEventListener('pointerleave', hLeave); } }
     };
   }

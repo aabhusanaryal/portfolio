@@ -8,6 +8,11 @@ export interface Letterfield {
   show(id: number, cfg?: { text?: string; glyphs?: string }): void;
   setGlyphs(cfg: { text?: string; glyphs?: string }): void;
   blendTo(t: number): void;
+  /** steer the 3D view (radians). `fast` follows closely, for a dragging finger */
+  setTilt(yaw: number, pitch: number, fast?: boolean): void;
+  /** 3D on and staying on, or off */
+  set3D(on: boolean): void;
+  canvas: HTMLCanvasElement;
   destroy(): void;
 }
 export interface LetterfieldOptions {

@@ -328,14 +328,25 @@ function pdf(it: DesktopItem, o: OpenOpts) {
 }
 
 function game(it: DesktopItem, o: OpenOpts) {
-  let handle: { start(): void; stop(): void; destroy(): void } | null = null;
+  type Dir = 'left' | 'right' | 'up';
+  let handle: { start(): void; stop(): void; destroy(): void; press(dir: Dir, on: boolean): void } | null = null;
+  const touch = coarse();
+  const ARROW = (d: string) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   return open({ id: it.id, title: it.label, icon: it.icon,
     onHide: () => handle?.stop(), onShow: () => handle?.start(), onClose: () => handle?.destroy(),
     body: (b) => {
-      b.innerHTML = `<div class="flash"><div class="menubar"><span aria-hidden="true">File</span><span aria-hidden="true">View</span><span aria-hidden="true">Control</span><button type="button" data-a="help">Help</button></div><div class="stagebox"><div></div></div></div>`;
+      b.innerHTML = `<div class="flash"><div class="menubar"><span aria-hidden="true">File</span><span aria-hidden="true">View</span><span aria-hidden="true">Control</span><button type="button" data-a="help">Help</button></div><div class="stagebox"><div></div></div>
+        ${touch ? `<div class="pad"><button type="button" class="btn" data-dir="left" aria-label="Move left">${ARROW('M15 5l-7 7 7 7')}</button><button type="button" class="btn" data-dir="right" aria-label="Move right">${ARROW('M9 5l7 7-7 7')}</button><span></span><button type="button" class="btn" data-dir="up" aria-label="Jump">${ARROW('M5 15l7-7 7 7')}</button></div>` : ''}</div>`;
       b.querySelector('[data-a="help"]')!.addEventListener('click', () => gameHelp(it));
       const host = b.querySelector<HTMLElement>('.stagebox > div')!;
-      import('../game/ballgame.js').then((m) => { if (host.isConnected) handle = m.mountBallGame(host, { autofocus: true }); });
+      import('../game/ballgame.js').then((m) => { if (host.isConnected) handle = m.mountBallGame(host, { autofocus: true, touch, onJump: () => { if (touch) navigator.vibrate?.(8); } }); });
+      // each button follows its own finger, so holding a direction and tapping jump work together
+      b.querySelectorAll<HTMLElement>('.pad [data-dir]').forEach((btn) => {
+        const dir = btn.dataset.dir as Dir, set = (on: boolean) => { handle?.press(dir, on); btn.toggleAttribute('data-down', on); };
+        btn.addEventListener('pointerdown', (e) => { e.preventDefault(); btn.setPointerCapture(e.pointerId); set(true); });
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => btn.addEventListener(n, () => set(false)));
+        btn.addEventListener('contextmenu', (e) => e.preventDefault());
+      });
     } }, centred(838, 650), o);
 }
 
@@ -346,7 +357,7 @@ function gameHelp(it: DesktopItem) {
       <p><b>the ball game</b></p>
       <p>a remake of the game i created in macromedia flash when i was a kid.</p>
       <p>nagarik dainik, a local newspaper, featured it back then. the original file is long gone, so this is a reconstruction in javascript.</p>
-      <p>arrow keys to move, up to jump.</p></div></div>
+      <p>${coarse() ? 'use the buttons under the game to move and jump.' : 'arrow keys to move, up to jump.'}</p></div></div>
       <div class="acts"><button type="button" class="btn" data-default data-a="ok">OK</button></div></div>`;
     b.querySelector('[data-a="ok"]')!.addEventListener('click', () => close(w));
     later(() => b.querySelector<HTMLElement>('[data-a="ok"]')?.focus(), 0);

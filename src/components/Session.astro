@@ -16,10 +16,10 @@ interface Props {
 const { start, notFound } = Astro.props;
 const cur = themes[defaultTheme]!;
 
-// a paragraph as html, with its linked phrases turned into buttons
+// a paragraph as html, with its linked phrases turned into buttons (spans, so a phrase can wrap across lines like the text around it)
 const escHtml = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const withLinks = (p: (typeof paragraphs)[number]) =>
-  (p.links ?? []).reduce((h, l) => h.replace(escHtml(l.phrase), `<button type="button" class="plink" data-open="${l.open}">${escHtml(l.phrase)}</button>`), escHtml(p.text));
+  (p.links ?? []).reduce((h, l) => h.replace(escHtml(l.phrase), `<span class="plink" role="button" tabindex="0" data-open="${l.open}">${escHtml(l.phrase)}</span>`), escHtml(p.text));
 
 const boot = {
   start,

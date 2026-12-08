@@ -59,7 +59,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .p { cursor: default; transition: color 160ms ease; }
 @media (hover: hover) and (pointer: fine) { .p:hover { color: var(--accent); } }
 /* a phrase that opens something on the desktop: reads as text, clicks as a button */
-.plink { all: unset; cursor: pointer; }
+.plink { cursor: pointer; }
 .plink:focus-visible { outline: 1px dotted var(--accent); outline-offset: 2px; }
 
 /* promotion timeline */
