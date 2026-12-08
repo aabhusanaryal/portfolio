@@ -246,17 +246,19 @@ html:not([data-js]) .win[data-id='terminal'] .wbody { container-type: normal; ov
 
 /* landing on "/": the terminal starts with just its welcome line and a prompt; the first interaction runs /whoami.
    Set before first paint by an inline script, so nothing flashes; without JS the attribute is never set. */
-html[data-intro] #whoami > :not(.welcome, .cmd, .anykey), html[data-intro] #log > :not(#whoami), html[data-intro] .promptbar { visibility: hidden; }
+html[data-intro] #whoami > :not(.welcome, .cmd, .anykey, .look), html[data-intro] #log > :not(#whoami), html[data-intro] .promptbar { visibility: hidden; }
 html[data-intro] #log { overflow: hidden; }
 html[data-intro] #path { display: none; }
 .anykey { display: none; margin: 0; color: var(--muted); }
 .anykey .t { display: none; }
 @media (pointer: coarse) { .anykey .k { display: none; } .anykey .t { display: inline; } }
 html[data-intro]:not([data-typing]) .anykey { display: block; }
+.look { display: none; margin: 0 0 .9em; color: var(--text); }
+html[data-intro]:not([data-typing]) .look { display: block; }
 html[data-intro]:not([data-typing]) #whoami .cmd { display: none; }
 html[data-intro] .anykey::after, html[data-typing] #whoami .cmd::after { content: ''; display: inline-block; width: .55em; height: 1.05em; margin-left: .3em; vertical-align: -.18em; background: currentColor; animation: blink 1.06s steps(1) infinite; }
 html[data-typing] #whoami .cmd::after { margin-left: .1em; }
-html[data-welcome] .anykey { visibility: hidden; }
+html[data-welcome] :is(.anykey, .look) { visibility: hidden; }
 html[data-intro] .layer[data-layer='whoami'], html[data-intro] .layer[data-layer='experience'] { opacity: 0; }
 html[data-intro] .layer[data-layer='contact'] { opacity: 1; transform: none; }
 html[data-intro] .layer[data-layer='contact'] .city { visibility: hidden; }

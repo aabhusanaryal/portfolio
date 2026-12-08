@@ -126,7 +126,7 @@ function armIntro() {
     const show = () => {
       root.removeAttribute('data-intro');
       if (reduce()) return;
-      const parts = [...document.querySelectorAll<HTMLElement>('#whoami > :not(.welcome, .cmd, .anykey), .promptbar')];
+      const parts = [...document.querySelectorAll<HTMLElement>('#whoami > :not(.welcome, .cmd, .anykey, .look), .promptbar')];
       const delays = [0, 60, 100, 135, 165, 190, 215, 240];
       parts.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
         { duration: 280, delay: delays[i] ?? 240 + i * 20, easing: EASE, fill: 'backwards' }));
