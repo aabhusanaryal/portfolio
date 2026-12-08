@@ -9,7 +9,12 @@ export type ItemKind =
   | 'pdf'           // pdf reader with a download
   | 'game'          // the ball game
   | 'shortcut'      // a shortcut whose program was never copied over
-  | 'folder';       // explorer window
+  | 'folder'        // explorer window
+  | 'drive'         // a disk in My Computer
+  | 'text'          // opens in Notepad
+  | 'swf'           // a flash game that can no longer be played
+  | 'sysfile'       // a system file: nothing opens it
+  | 'app';          // a program of ours (see `app`)
 
 export interface DesktopItem {
   id: string;
@@ -21,6 +26,10 @@ export interface DesktopItem {
   exe?: string;          // shortcut target
   path?: string;         // folder address bar
   children?: DesktopItem[];
+  also?: string[];       // ids of items defined elsewhere that this folder lists too (see src/content/files.ts)
+  type?: string;         // the Type shown under the name; a default follows from `kind`
+  text?: string;         // Notepad contents
+  app?: string;          // which program an 'app' runs
   corner?: boolean;      // sits in the bottom-right corner of the desktop
 }
 
@@ -41,12 +50,6 @@ export const items: DesktopItem[] = [
   { id: 'hikes', label: 'hikes', icon: 'folder', kind: 'folder', path: `${docs}\\hikes`, children: [] },
   { id: 'tinkering', label: 'tinkering', icon: 'folder', kind: 'folder', path: `${docs}\\tinkering`, children: [] },
   { id: 'bin', label: 'Recycle Bin', icon: 'trash', kind: 'folder', path: 'Recycle Bin', children: [] },
-];
-
-/** places reachable from My Computer that are not on the desktop */
-export const places: DesktopItem[] = [
-  { id: 'docs', label: "aabhusan's Documents", icon: 'home', kind: 'folder', path: docs, children: [] },
-  { id: 'shared', label: 'Shared Documents', icon: 'folder-shared', kind: 'folder', path: 'C:\\Documents and Settings\\All Users\\Documents', children: [] },
 ];
 
 /** System Properties, General tab: the family laptop, around 2008 */

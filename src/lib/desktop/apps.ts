@@ -1,11 +1,11 @@
-// What each desktop item opens: explorer, System Properties, picture viewer, pdf reader, the ball game,
-// the shortcuts that point at games that were never copied over, and plain message boxes.
+// What each desktop item opens: explorer, Notepad, System Properties, picture viewer, pdf reader, the ball game,
+// the shortcuts that point at games that were never copied over, and plain message boxes. Deleting lives here too.
 import type { DesktopItem } from '../../content/desktop';
 import { open, find, focus, restore, close, centred, cascade, setTitle, resizeTo, icon, reduce, type Win, type OpenOpts } from './wm';
+import { createFs, link, holds, type Fs } from './fs';
 
 export interface DeskBoot {
-  items: DesktopItem[];
-  places: DesktopItem[];
+  root: DesktopItem;
   system: { os: string[]; owner: string; maker: string[]; computerName: string; workgroup: string; disk: { label: string; freeGB: number; totalGB: number } };
   startLinks: { label: string; href: string }[];
   idleMinutes: number;
@@ -19,8 +19,21 @@ const timers = new Set<number>();
 const later = (fn: () => void, ms: number) => { const t = window.setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); return t; };
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
-export function initApps(boot: DeskBoot) { B = boot; }
-const item = (id: string) => [...B.items, ...B.places].find((x) => x.id === id);
+export let fs: Fs;
+export function initApps(boot: DeskBoot) {
+  B = boot; fs = createFs(link(boot.root), ['bin']);
+  fs.onChange(() => { fs.get('bin')!.icon = fs.binned().length || ghosts.length ? 'trash-full' : 'trash'; explorers.forEach(render); });
+}
+const item = (id: string) => fs.get(id);
+const coarse = () => matchMedia('(pointer: coarse)').matches;
+/** set by the crash module: what happens when the thing being deleted holds system32 */
+let onFatal: (() => void) | null = null;
+export const setFatal = (fn: () => void) => { onFatal = fn; };
+/** shown in the bin without being in the tree (what a crash leaves behind) */
+const ghosts: { id: string; label: string; icon: string }[] = [];
+export function leaveGhost(label: string, ic = 'folder') { if (!ghosts.some((g) => g.label === label)) ghosts.push({ id: `ghost-${label}`, label, icon: ic }); fs.get('bin')!.icon = 'trash-full'; explorers.forEach(render); binChanged?.(); }
+let binChanged: (() => void) | null = null;
+export const onBin = (fn: () => void) => { binChanged = fn; fs.onChange(fn); };
 
 /** open (or bring back) whatever lives at `id` */
 export function openItem(id: string, from?: Element | null, o: OpenOpts = {}): Win | undefined {
@@ -28,11 +41,13 @@ export function openItem(id: string, from?: Element | null, o: OpenOpts = {}): W
   if (existing) { if (existing.min) restore(existing); else focus(existing); return existing; }
   const it = item(id), opts = { ...o, from: from ?? o.from };
   if (id === 'props') return sysProps(opts);
+  if (!it || !fs.has(id)) return;
   if (id === 'dvd') return message('dvd', 'D:\\ is not accessible', 'Please insert a disc into drive D:.', 'warning', opts);
-  if (!it) return;
   switch (it.kind) {
-    case 'computer': return myComputer(opts);
-    case 'folder': return folder(it, opts);
+    case 'computer': case 'folder': case 'drive': return browse(id, opts);
+    case 'text': return notepad(it, opts);
+    case 'swf': return message(`err-${id}`, it.label, `Cannot play '${it.label}'. The plug-in that ran it was switched off for good in 2020.`, 'warning', opts);
+    case 'sysfile': return message(`err-${id}`, it.label, `Windows cannot open '${it.label}'. It is a file the system uses.`, 'warning', opts);
     case 'image': return picture(it, opts);
     case 'pdf': return pdf(it, opts);
     case 'game': return game(it, opts);
@@ -42,55 +57,216 @@ export function openItem(id: string, from?: Element | null, o: OpenOpts = {}): W
   }
 }
 
-/* ---------- explorer ---------- */
-function chrome(address: string, ic: string) {
-  return `<div class="menubar" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Favorites</span><span>Tools</span><span>Help</span></div>
-    <div class="toolbar" aria-hidden="true"><span>${icon('back', 16)}Back</span><span class="dim">${icon('forward', 16)}</span><span>${icon('up', 16)}</span><span>${icon('search', 16)}Search</span><span>${icon('folder-open', 16)}Folders</span></div>
-    <div class="addr">Address <span>${icon(ic, 16)}${esc(address)}</span></div>`;
+/* ---------- explorer: one window walks the tree in place ---------- */
+interface Ex { w: Win; cur: string; back: string[]; sel: string | null }
+const explorers = new Map<string, Ex>();
+let exN = 0;
+
+const TYPES: Partial<Record<DesktopItem['kind'], string>> = {
+  folder: 'File Folder', drive: 'Local Disk', computer: 'System Folder', text: 'Text Document', image: 'JPEG Image', pdf: 'PDF Document',
+  swf: 'Flash Movie', game: 'Flash Movie', shortcut: 'Shortcut', mail: 'Shortcut', terminal: 'Shortcut', app: 'Application', sysfile: 'System file',
+};
+const typeOf = (it: DesktopItem) => it.type ?? TYPES[it.kind] ?? 'File';
+const isDir = (it: DesktopItem) => it.kind === 'folder' || it.kind === 'drive' || it.kind === 'computer';
+
+/** open a folder: in the explorer the click came from, else in a window already showing it, else in a new one */
+function browse(id: string, o: OpenOpts) {
+  const here = o.from instanceof Element ? o.from.closest<HTMLElement>('.win')?.dataset.id : undefined;
+  const mine = here ? explorers.get(here) : undefined;
+  if (mine) { go(mine, id); return mine.w; }
+  const same = [...explorers.values()].find((e) => e.cur === id);
+  if (same) { if (same.w.min) restore(same.w); else focus(same.w); return same.w; }
+  const it = item(id)!, wid = `ex${++exN}`;
+  const w = open({ id: wid, title: it.label, icon: it.icon, onClose: () => explorers.delete(wid), body: (b, w) => {
+    const ex: Ex = { w, cur: id, back: [], sel: null };
+    explorers.set(wid, ex); wireExplorer(b, ex); render(ex);
+  } }, cascade(id === 'computer' ? 720 : 680, 470), o);
+  return w;
+}
+function go(ex: Ex, id: string, record = true) {
+  if (id === ex.cur || !fs.has(id)) return;
+  if (record) ex.back.push(ex.cur);
+  ex.cur = id; ex.sel = null; render(ex);
+  ex.w.el.querySelector<HTMLElement>('.tile')?.focus({ preventScroll: true });
 }
 
-function folder(it: DesktopItem, o: OpenOpts) {
-  return open({ id: it.id, title: it.label, icon: it.icon, body: (b) => {
-    const files = it.children ?? [];
-    b.innerHTML = `<div class="explorer">${chrome(it.path ?? it.label, it.icon)}
-      ${files.length ? `<div class="ex-files"><div class="ex-grid">${files.map((f) => `<button type="button" class="tile" data-go="${f.id}">${icon(f.icon)}<span><b>${esc(f.label)}</b></span></button>`).join('')}</div></div>` : '<div class="empty">This folder is empty.</div>'}
-      <div class="statusbar">${files.length} object${files.length === 1 ? '' : 's'}</div></div>`;
-    wireTiles(b);
-  } }, cascade(640, 440), o);
+const tile = (id: string, ic: string, label: string, small: string, extra = '') =>
+  `<button type="button" class="tile" data-id="${esc(id)}" aria-selected="false">${icon(ic)}<span><b>${esc(label)}</b><small>${esc(small)}</small>${extra}</span></button>`;
+
+function listing(ex: Ex): { html: string; count: number } {
+  const files = fs.children(ex.cur), grid = (t: string) => `<div class="ex-grid">${t}</div>`;
+  if (ex.cur === 'bin') {
+    const gone = [...fs.binned().map((x) => ({ id: x.id, label: x.label, icon: x.icon, type: typeOf(x) })), ...ghosts.map((g) => ({ ...g, type: 'File Folder' }))];
+    return { count: gone.length, html: gone.length ? grid(gone.map((x) => tile(x.id, x.icon, x.label, x.type)).join('')) : '<div class="empty">The Recycle Bin is empty.</div>' };
+  }
+  if (ex.cur === 'computer') {
+    const d = B.system.disk, used = Math.round((1 - d.freeGB / d.totalGB) * 100);
+    const part = (h: string, list: DesktopItem[], small: (x: DesktopItem) => string, extra = '') => list.length ? `<h5>${h}</h5>${grid(list.map((x) => tile(x.id, x.icon, x.label, small(x), extra)).join(''))}` : '';
+    return { count: files.length, html:
+      part('Files Stored on This Computer', files.filter((x) => x.kind === 'folder'), () => 'File Folder')
+      + part('Hard Disk Drives', files.filter((x) => x.kind === 'drive' && x.id !== 'dvd'), () => `${d.freeGB} GB free of ${d.totalGB} GB`, `<i class="disk"><i style="width:${used}%"></i></i>`)
+      + part('Devices with Removable Storage', files.filter((x) => x.id === 'dvd'), typeOf) };
+  }
+  return { count: files.length, html: files.length ? grid(files.map((x) => tile(x.id, x.icon, x.label, typeOf(x))).join('')) : '<div class="empty">This folder is empty.</div>' };
 }
 
-function wireTiles(b: HTMLElement) {
-  b.querySelectorAll<HTMLElement>('[data-go]').forEach((el) => {
-    const go = () => openItem(el.dataset.go!, el);
-    if (el.classList.contains('tile')) {
-      el.addEventListener('click', () => b.querySelectorAll('.tile').forEach((t) => t.setAttribute('aria-selected', String(t === el))));
-      el.addEventListener('dblclick', go);
-      el.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
-      if (matchMedia('(pointer: coarse)').matches) el.addEventListener('click', go);
-    } else el.addEventListener('click', go);
+function pane(ex: Ex) {
+  const cur = item(ex.cur)!, inBin = ex.cur === 'bin';
+  const sel = ex.sel ? (inBin ? [...fs.binned(), ...ghosts].find((x) => x.id === ex.sel) : item(ex.sel)) : undefined;
+  const group = (h: string, body: string) => body ? `<div class="tp-group"><h4>${h}</h4><div>${body}</div></div>` : '';
+  const place = (id: string, ic: string, label: string) => ex.cur !== id && fs.has(id) ? `<button type="button" data-go="${id}">${icon(ic, 16)}${label}</button>` : '';
+  const tasks = sel
+    ? inBin ? `<button type="button" data-act="restore">${icon('undo', 16)}Restore this item</button>`
+      : sel.id === 'bin' ? '' : `<button type="button" data-act="delete">${icon('trash', 16)}Delete this ${'kind' in sel && isDir(sel as DesktopItem) ? 'folder' : 'file'}</button>`
+    : '';
+  return group(ex.cur === 'computer' ? 'System Tasks' : 'File and Folder Tasks', (ex.cur === 'computer' ? `<button type="button" data-go="props">${icon('info', 16)}View system information</button>` : '') + tasks)
+    + group('Other Places', place('computer', 'computer', 'My Computer') + place('docs', 'home', 'My Documents') + place('shared', 'folder-shared', 'Shared Documents') + place('desktop', 'folder', 'Desktop'))
+    + group('Details', `<p><b>${esc(sel ? sel.label : cur.label)}</b></p><p>${esc(sel ? ('kind' in sel ? typeOf(sel as DesktopItem) : 'File Folder') : typeOf(cur))}</p>`);
+}
+
+function render(ex: Ex) {
+  if (!fs.has(ex.cur)) { close(ex.w); return; }
+  const b = ex.w.el.querySelector<HTMLElement>('.wbody')!, cur = item(ex.cur)!, up = fs.parent(ex.cur), list = listing(ex);
+  if (ex.sel && !b.isConnected) ex.sel = null;
+  setTitle(ex.w, cur.label);
+  const ti = ex.w.el.querySelector<HTMLImageElement>('.tbar img'); if (ti) ti.outerHTML = icon(cur.icon, 16);
+  const tk = ex.w.task?.querySelector('img'); if (tk) tk.outerHTML = icon(cur.icon, 16);
+  b.querySelector<HTMLButtonElement>('[data-nav="back"]')!.disabled = !ex.back.length;
+  b.querySelector<HTMLButtonElement>('[data-nav="up"]')!.disabled = !up || ex.cur === 'desktop';
+  b.querySelector('.addr span')!.innerHTML = `${icon(cur.icon, 16)}${esc(fs.path(ex.cur))}`;
+  b.querySelector('.ex-files')!.innerHTML = list.html;
+  b.querySelector('.statusbar')!.textContent = `${list.count} object${list.count === 1 ? '' : 's'}`;
+  if (ex.sel && !b.querySelector(`.tile[data-id="${CSS.escape(ex.sel)}"]`)) ex.sel = null;
+  pick(ex, ex.sel);
+}
+function pick(ex: Ex, id: string | null) {
+  ex.sel = id;
+  const b = ex.w.el;
+  b.querySelectorAll<HTMLElement>('.tile').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.id === id)));
+  b.querySelector('.taskpane')!.innerHTML = pane(ex);
+}
+
+function wireExplorer(b: HTMLElement, ex: Ex) {
+  b.innerHTML = `<div class="explorer">
+    <div class="menubar" aria-hidden="true"><span>File</span><span>Edit</span><span>View</span><span>Favorites</span><span>Tools</span><span>Help</span></div>
+    <div class="toolbar"><button type="button" data-nav="back">${icon('back', 16)}Back</button><span class="dim" aria-hidden="true">${icon('forward', 16)}</span><button type="button" data-nav="up" aria-label="Up">${icon('up', 16)}</button><span aria-hidden="true">${icon('search', 16)}Search</span><span aria-hidden="true">${icon('folder-open', 16)}Folders</span></div>
+    <div class="addr">Address <span></span></div>
+    <div class="ex-main"><div class="taskpane"></div><div class="ex-files"></div></div>
+    <div class="statusbar"></div></div>`;
+  const files = b.querySelector<HTMLElement>('.ex-files')!;
+  const tileOf = (e: Event) => (e.target as Element).closest<HTMLElement>('.tile');
+  const act = (t: HTMLElement) => {
+    const id = t.dataset.id!;
+    if (ex.cur === 'bin') { message('bin-open', 'Recycle Bin', `'${t.querySelector('b')!.textContent}' is in the Recycle Bin. Restore it to open it.`, 'info', { from: t }); return; }
+    openItem(id, t);
+  };
+  b.querySelector('[data-nav="back"]')!.addEventListener('click', () => { const id = ex.back.pop(); if (id) go(ex, id, false); else render(ex); });
+  b.querySelector('[data-nav="up"]')!.addEventListener('click', () => { const up = fs.parent(ex.cur); if (up) go(ex, up.id); });
+  b.querySelector('.taskpane')!.addEventListener('click', (e) => {
+    const t = (e.target as Element).closest<HTMLElement>('button'); if (!t) return;
+    if (t.dataset.go) openItem(t.dataset.go, t);
+    else if (t.dataset.act === 'delete' && ex.sel) requestDelete(ex.sel, t);
+    else if (t.dataset.act === 'restore' && ex.sel) restoreItem(ex.sel, t);
+  });
+  let pressed = 0, held = false;   // long-press on touch opens the menu a right-click would
+  files.addEventListener('pointerdown', (e) => {
+    const t = tileOf(e); held = false; clearTimeout(pressed);
+    if (!t) { pick(ex, null); return; }
+    if (e.pointerType !== 'mouse') pressed = later(() => { held = true; pick(ex, t.dataset.id!); itemMenu(t.dataset.id!, e.clientX, e.clientY, t, ex); }, 500);
+  });
+  ['pointerup', 'pointercancel', 'pointermove'].forEach((n) => files.addEventListener(n, (e) => { if (n !== 'pointermove' || Math.abs((e as PointerEvent).movementX) + Math.abs((e as PointerEvent).movementY) > 6) clearTimeout(pressed); }));
+  files.addEventListener('click', (e) => {
+    const t = tileOf(e); if (!t) return;
+    if (held) { held = false; return; }
+    pick(ex, t.dataset.id!);
+    if (coarse()) act(t);
+  });
+  files.addEventListener('dblclick', (e) => { const t = tileOf(e); if (t && !coarse()) act(t); });
+  files.addEventListener('contextmenu', (e) => { const t = tileOf(e); if (!t) return; e.preventDefault(); pick(ex, t.dataset.id!); itemMenu(t.dataset.id!, e.clientX, e.clientY, t, ex); });
+  files.addEventListener('focusin', (e) => { const t = tileOf(e); if (t && ex.sel !== t.dataset.id) pick(ex, t.dataset.id!); });
+  files.addEventListener('keydown', (e) => {
+    const t = tileOf(e), tiles = [...files.querySelectorAll<HTMLElement>('.tile')];
+    if (e.key === 'Backspace') { e.preventDefault(); const up = fs.parent(ex.cur); if (up && ex.cur !== 'desktop') go(ex, up.id); return; }
+    if (!t) return;
+    if (e.key === 'Enter') { e.preventDefault(); act(t); return; }
+    if (e.key === 'Delete') { e.preventDefault(); if (ex.cur === 'bin') return; requestDelete(t.dataset.id!, t); return; }
+    const d = ({ ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 } as Record<string, number>)[e.key];
+    if (d) { e.preventDefault(); tiles[Math.max(0, Math.min(tiles.length - 1, tiles.indexOf(t) + d))]!.focus(); }
   });
 }
 
-function myComputer(o: OpenOpts) {
-  const d = B.system.disk, used = Math.round((1 - d.freeGB / d.totalGB) * 100);
-  return open({ id: 'computer', title: 'My Computer', icon: 'computer', body: (b) => {
-    b.innerHTML = `<div class="explorer">${chrome('My Computer', 'computer')}<div class="ex-main">
-      <div class="taskpane">
-        <div class="tp-group"><h4>System Tasks</h4><div><button type="button" data-go="props">${icon('info', 16)}View system information</button></div></div>
-        <div class="tp-group"><h4>Other Places</h4><div><button type="button" data-go="docs">${icon('home', 16)}My Documents</button><button type="button" data-go="shared">${icon('folder-shared', 16)}Shared Documents</button></div></div>
-        <div class="tp-group"><h4>Details</h4><div><p><b>My Computer</b></p><p>System Folder</p></div></div>
-      </div>
-      <div class="ex-files">
-        <h5>Files Stored on This Computer</h5><div class="ex-grid">
-          <button type="button" class="tile" data-go="shared">${icon('folder-shared')}<span><b>Shared Documents</b><small>File Folder</small></span></button>
-          <button type="button" class="tile" data-go="docs">${icon('home')}<span><b>aabhusan's Documents</b><small>File Folder</small></span></button></div>
-        <h5>Hard Disk Drives</h5><div class="ex-grid">
-          <button type="button" class="tile" data-go="docs">${icon('harddisk')}<span><b>${esc(d.label)}</b><small>${d.freeGB} GB free of ${d.totalGB} GB</small><i class="disk"><i style="width:${used}%"></i></i></span></button></div>
-        <h5>Devices with Removable Storage</h5><div class="ex-grid">
-          <button type="button" class="tile" data-go="dvd">${icon('optical')}<span><b>DVD-RW Drive (D:)</b><small>CD Drive</small></span></button></div>
-      </div></div></div>`;
-    wireTiles(b);
-  } }, cascade(720, 470), o);
+/* ---------- right-click menu ---------- */
+let menuEl: HTMLElement | null = null;
+function closeMenu() { menuEl?.remove(); menuEl = null; }
+function showMenu(x: number, y: number, entries: [string, () => void][], back?: HTMLElement | null) {
+  closeMenu();
+  const desk = document.getElementById('desk')!, m = document.createElement('div');
+  m.className = 'ctx'; m.setAttribute('role', 'menu');
+  m.innerHTML = entries.map(([l], i) => `<button type="button" role="menuitem" data-k="${i}">${esc(l)}</button>`).join('');
+  desk.appendChild(m); menuEl = m;
+  const r = desk.getBoundingClientRect(), flipX = x + m.offsetWidth > r.right, flipY = y + m.offsetHeight > r.bottom - 30;
+  m.style.left = `${(flipX ? x - m.offsetWidth : x) - r.left}px`; m.style.top = `${(flipY ? y - m.offsetHeight : y) - r.top}px`;
+  m.style.transformOrigin = `${flipX ? 'right' : 'left'} ${flipY ? 'bottom' : 'top'}`;
+  if (!reduce()) m.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 125, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' });
+  m.querySelector<HTMLElement>('button')!.focus({ preventScroll: true });
+  m.addEventListener('click', (e) => { const k = (e.target as Element).closest<HTMLElement>('button')?.dataset.k; if (k == null) return; closeMenu(); entries[+k]![1](); });
+  m.addEventListener('keydown', (e) => {
+    const list = [...m.querySelectorAll<HTMLElement>('button')], k = list.indexOf(document.activeElement as HTMLElement);
+    if (e.key === 'Escape') { e.stopPropagation(); closeMenu(); back?.focus(); }
+    const d = ({ ArrowDown: 1, ArrowUp: -1 } as Record<string, number>)[e.key];
+    if (d) { e.preventDefault(); list[(k + d + list.length) % list.length]!.focus(); }
+  });
+}
+document.addEventListener('pointerdown', (e) => { if (menuEl && !menuEl.contains(e.target as Node)) closeMenu(); }, true);
+window.addEventListener('blur', closeMenu);
+
+/** the menu for one item: on the desktop (no `ex`) or in an explorer */
+export function itemMenu(id: string, x: number, y: number, from: HTMLElement, ex?: Ex) {
+  if (ex?.cur === 'bin') { showMenu(x, y, [['Restore', () => restoreItem(id, from)]], from); return; }
+  const entries: [string, () => void][] = [['Open', () => openItem(id, from)]];
+  if (id !== 'bin') entries.push(['Delete', () => requestDelete(id, from)]);
+  showMenu(x, y, entries, from);
+}
+
+/* ---------- delete and restore ---------- */
+function ask(id: string, title: string, text: string, ic: string, yes: () => void, o: OpenOpts) {
+  const had = find(id); if (had) { focus(had); return; }
+  open({ id, title, icon: 'trash', fixed: true, body: (b, w) => {
+    b.innerHTML = `<div class="dlg"><div class="row">${icon(ic)}<p>${esc(text)}</p></div><div class="acts c"><button type="button" class="btn" data-a="yes">Yes</button><button type="button" class="btn" data-default data-a="no">No</button></div></div>`;
+    b.querySelector('[data-a="no"]')!.addEventListener('click', () => close(w));
+    b.querySelector('[data-a="yes"]')!.addEventListener('click', () => { close(w); yes(); });
+    later(() => b.querySelector<HTMLElement>('[data-a="no"]')?.focus(), 0);
+  } }, centred(400, 150), o);
+}
+
+export function requestDelete(id: string, from?: Element | null) {
+  const it = item(id);
+  if (!it || !fs.has(id)) return;
+  if (id === 'bin') { message('no-del', 'Error Deleting File or Folder', 'Cannot delete Recycle Bin. There would be nowhere to put it.', 'warning', { from }); return; }
+  const what = isDir(it) && id !== 'computer' ? `Are you sure you want to remove the folder '${it.label}' and all its contents?` : `Are you sure you want to send '${it.label}' to the Recycle Bin?`;
+  ask('confirm-del', isDir(it) ? 'Confirm Folder Delete' : 'Confirm File Delete', what, 'warning', () => {
+    if (onFatal && holds(fs, id, 'system32')) { onFatal(); return; }
+    remove(id);
+  }, { from });
+}
+/** send to the bin now, closing whatever was showing it */
+export function remove(id: string) {
+  for (const g of fs.remove(id)) {
+    if (g.id === 'terminal') continue;            // the terminal window outlives its icon
+    const w = find(g.id); if (w) close(w);
+    if (g.id === 'game') { const h = find('game-help'); if (h) close(h); }
+  }
+}
+function restoreItem(id: string, from?: Element | null) {
+  if (fs.restore(id)) return;
+  if (ghosts.some((g) => g.id === id)) message('ghost', 'Recycle Bin', 'This item already exists.', 'warning', { from });
+}
+
+/* ---------- Notepad ---------- */
+function notepad(it: DesktopItem, o: OpenOpts) {
+  return open({ id: it.id, title: `${it.label} - Notepad`, icon: 'notepad', body: (b) => {
+    b.innerHTML = `<div class="notepad"><div class="menubar" aria-hidden="true"><span>File</span><span>Edit</span><span>Format</span><span>View</span><span>Help</span></div><textarea readonly spellcheck="false" aria-label="${esc(it.label)}">${esc(it.text ?? '')}</textarea></div>`;
+  } }, cascade(560, 520), o);
 }
 
 function sysProps(o: OpenOpts) {
@@ -199,9 +375,7 @@ function problem(w: Win, it: DesktopItem) {
   b.querySelector('[data-a="no"]')!.addEventListener('click', () => close(w));
   b.querySelector('[data-a="yes"]')!.addEventListener('click', () => {
     close(w);
-    const ic = document.querySelector<HTMLElement>(`.ico[data-id="${it.id}"]`)?.parentElement;   // gone for this visit only
-    if (!ic) return;
-    if (reduce()) ic.remove(); else ic.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.96)' }], { duration: 140, easing: 'ease-out' }).onfinish = () => ic.remove();
+    remove(it.id);
   });
   b.querySelector<HTMLElement>('[data-a="no"]')!.focus();
 }

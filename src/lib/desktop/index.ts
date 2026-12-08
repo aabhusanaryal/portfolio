@@ -1,6 +1,6 @@
 // Entry for the desktop: the terminal window, icons, start menu, clock, the landing, and the idle easter egg.
 import { initWM, adopt, centred, focus, restore, reduce, phone, icon, type Win } from './wm';
-import { initApps, openItem, type DeskBoot } from './apps';
+import { initApps, openItem, requestDelete, itemMenu, onBin, fs, type DeskBoot } from './apps';
 
 const boot = JSON.parse(document.getElementById('desk-boot')!.textContent!) as DeskBoot;
 const desk = document.getElementById('desk')!;
@@ -25,10 +25,29 @@ icons.forEach((b) => {
   b.addEventListener('dblclick', () => openIcon(b));
   b.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); openIcon(b); return; }
+    if (e.key === 'Delete') { e.preventDefault(); requestDelete(b.dataset.id!, b); return; }
     const live = icons.filter((x) => x.isConnected), k = live.indexOf(b);
     const d = ({ ArrowDown: 1, ArrowUp: -1, ArrowRight: phone() ? 1 : 0, ArrowLeft: phone() ? -1 : 0 } as Record<string, number>)[e.key];
     if (d) { e.preventDefault(); const n = live[Math.max(0, Math.min(live.length - 1, k + d))]!; n.focus(); select(n); }
   });
+});
+
+// right-click, or a long press on touch, opens the item's menu
+let pressT = 0, pressed = false;
+icons.forEach((b) => {
+  b.addEventListener('contextmenu', (e) => { e.preventDefault(); select(b); itemMenu(b.dataset.id!, e.clientX, e.clientY, b); });
+  b.addEventListener('pointerdown', (e) => {
+    pressed = false; clearTimeout(pressT);
+    if (e.pointerType !== 'mouse') pressT = window.setTimeout(() => { pressed = true; select(b); itemMenu(b.dataset.id!, e.clientX, e.clientY, b); }, 500);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => b.addEventListener(n, () => clearTimeout(pressT)));
+  b.addEventListener('click', (e) => { if (pressed) { pressed = false; e.stopImmediatePropagation(); } }, true);
+});
+// what has been deleted leaves the desktop; the bin fills up
+onBin(() => {
+  icons.forEach((b) => { b.parentElement!.hidden = !fs.has(b.dataset.id!); });
+  const img = desk.querySelector<HTMLImageElement>('.ico[data-id="bin"] img'), n = fs.get('bin')!.icon;
+  if (img && !img.src.includes(`/${n}-32`)) { img.src = `/icons/${n}-32.png`; img.srcset = `/icons/${n}-64.png 2x`; }
 });
 
 /* ---------- start menu ---------- */

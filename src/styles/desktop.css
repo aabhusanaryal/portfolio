@@ -116,6 +116,14 @@
 .btn[data-default] { box-shadow: inset -1px 1px #cee7ff, inset 1px 2px #98b8ea, inset -2px 2px #bcd4f6, inset 1px -1px #89ade4, inset 2px -2px #89ade4; }
 @media (hover: hover) and (pointer: fine) { .btn:hover { box-shadow: inset -1px 1px #fff0cf, inset 1px 2px #fdd889, inset -2px 2px #fbc761, inset 2px -2px #e5a01a; } }
 
+/* ---- right-click menu ---- */
+.ctx { position: absolute; z-index: 9000; min-width: 132px; padding: 2px; display: flex; flex-direction: column; background: #fff; border: 1px solid #aca899; box-shadow: 2px 2px 3px rgba(0, 0, 0, .35); font: 11px/1.4 var(--ui, Tahoma, sans-serif); }
+.ctx button { all: unset; padding: 3px 18px; color: #000; cursor: default; }
+.ctx button:first-child { font-weight: bold; }
+.ctx button:focus-visible, .ctx button:hover { background: var(--sel); color: #fff; }
+/* ---- notepad ---- */
+.notepad { position: absolute; inset: 0; display: flex; flex-direction: column; background: #fff; }
+.notepad textarea { flex: 1; min-height: 0; margin: 0; padding: 4px 6px; border: 0; outline: 0; resize: none; background: #fff; color: #000; font: 13px/1.45 'Lucida Console', 'IBM Plex Mono', monospace; white-space: pre-wrap; }
 /* ---- explorer ---- */
 .explorer { position: absolute; inset: 0; display: flex; flex-direction: column; background: #fff; }
 .menubar { display: flex; gap: 14px; padding: 3px 8px; background: var(--face); border-bottom: 1px solid var(--rule); }
@@ -124,7 +132,12 @@
 .menubar button:hover, .menubar button:focus-visible { background: #316ac5; color: #fff; }
 .dlg.about p { margin: 0 0 8px; }
 .toolbar { display: flex; align-items: center; gap: 12px; padding: 3px 8px; background: var(--face); border-bottom: 1px solid var(--rule); color: var(--muted); }
-.toolbar span { display: flex; align-items: center; gap: 4px; }
+.toolbar span, .toolbar button { display: flex; align-items: center; gap: 4px; }
+.toolbar button { all: unset; display: flex; align-items: center; gap: 4px; padding: 1px 3px; border: 1px solid transparent; color: #000; cursor: default; }
+.toolbar button:disabled { opacity: .45; filter: grayscale(1); color: var(--muted); }
+.toolbar button:focus-visible { outline: 1px dotted #000; }
+@media (hover: hover) and (pointer: fine) { .toolbar button:not(:disabled):hover { border-color: #fff #8b8b8b #8b8b8b #fff; background: rgba(255, 255, 255, .45); } }
+.toolbar button:not(:disabled):active { transform: scale(.97); }
 .toolbar img { width: 24px; height: 24px; } .toolbar .dim { opacity: .45; filter: grayscale(1); }
 .addr { display: flex; align-items: center; gap: 6px; padding: 3px 8px; background: var(--face); border-bottom: 1px solid var(--rule); color: var(--muted); }
 .addr span { flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; padding: 2px 5px; background: #fff; border: 1px solid var(--field-border); color: #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -148,6 +161,8 @@
 .tile .disk i { display: block; height: 100%; background: linear-gradient(#5fd25f, #2fa52f); }
 .tile[aria-selected='true'] { background: var(--sel-soft); border-color: var(--sel); }
 .tile:focus-visible { outline: 1px dotted #000; }
+.icons li[hidden] { display: none; }
+.ex-files .empty { height: 100%; }
 .empty { flex: 1; display: grid; place-items: center; color: var(--muted); background: #fff; }
 .statusbar { padding: 3px 8px; background: var(--face); border-top: 1px solid var(--rule); color: var(--muted); }
 
@@ -214,6 +229,8 @@
   .win { left: 0 !important; top: 0 !important; width: 100% !important; height: calc(100% - 30px) !important; padding: 0; border-radius: 0; }
   .tbar { border-radius: 0; height: 36px; } .tb-btn { width: 30px; height: 30px; } .tb-btn[data-a='max'] { display: none; }
   .taskpane { display: none; }
+  .ex-grid { grid-template-columns: 1fr; } .tile { min-height: 44px; }
+  .toolbar button { min-height: 32px; padding: 1px 8px; }
   .clock { min-width: 0; }
   .startmenu { width: 100%; border-radius: 0; }
 }

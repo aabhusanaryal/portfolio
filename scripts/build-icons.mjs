@@ -1,7 +1,7 @@
 // Copies the desktop icons out of the Tango icon theme (public domain, tango.freedesktop.org) into public/icons.
 // 16 and 32 px are Tango's own pixel-hinted PNGs; 64 px (for 2x screens) is rendered from the SVG with headless Chrome.
 // The PDF icon is Tango's text document with a red "PDF" band, composed here.
-// vc, sa and flash are drawn for this site (scripts/icons/*.svg) in the same style.
+// vc, sa, flash and disc-yellow are drawn for this site (scripts/icons/*.svg) in the same style.
 //   usage: node scripts/build-icons.mjs <path to .../icons/Tango>
 // Get the theme from the Debian package tango-icon-theme (0.8.90) or gitlab.freedesktop.org/tango.
 import { copyFileSync, mkdirSync, writeFileSync, rmSync, existsSync, readFileSync } from 'node:fs';
@@ -27,6 +27,8 @@ const ICONS = {
   print: 'actions/document-print', 'zoom-in': 'actions/list-add', 'zoom-out': 'actions/list-remove', logoff: 'actions/system-log-out',
   shutdown: 'actions/system-shutdown', mail: 'apps/internet-mail', 'mail-new': 'actions/mail-message-new', 'mail-send': 'actions/mail-send-receive',
   cut: 'actions/edit-cut', copy: 'actions/edit-copy', paste: 'actions/edit-paste', undo: 'actions/edit-undo', help: 'apps/help-browser', shortcut: 'emblems/emblem-symbolic-link',
+  'trash-full': 'status/user-trash-full', 'volume-muted': 'status/audio-volume-muted', exe: 'mimetypes/application-x-executable',
+  dll: 'categories/applications-system', notepad: 'apps/accessories-text-editor',
 };
 
 function shot(html, size, file) {
@@ -49,7 +51,7 @@ for (const s of [16, 32, 64]) {
 }
 
 // our own drawings, rendered at each size
-const OWN = ['vc', 'sa', 'flash'];
+const OWN = ['vc', 'sa', 'flash', 'disc-yellow'];
 for (const name of OWN) {
   const svg = 'data:image/svg+xml;base64,' + readFileSync(join(root, 'scripts', 'icons', `${name}.svg`)).toString('base64');
   for (const s of [16, 32, 64]) shot(frame(`<img src="${svg}" width="${s}" height="${s}" style="display:block">`, s), s, join(out, `${name}-${s}.png`));
@@ -57,6 +59,6 @@ for (const name of OWN) {
 
 rmSync(tmp, { recursive: true, force: true });
 writeFileSync(join(out, 'CREDITS.txt'), `Icons from the Tango Icon Library 0.8.90 (tango.freedesktop.org), released into the public domain by its authors.
-pdf-*.png is Tango's text-x-generic with a red band added. vc-*, sa-* and flash-*.png are drawn for this site (scripts/icons). File names here are our own.
+pdf-*.png is Tango's text-x-generic with a red band added. vc-*, sa-*, flash-* and disc-yellow-*.png are drawn for this site (scripts/icons). File names here are our own.
 `);
 console.log('wrote', Object.keys(ICONS).length + 1 + OWN.length, 'icons to', out);

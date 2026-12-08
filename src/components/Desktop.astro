@@ -2,13 +2,14 @@
 // The 2008 desktop around the session: wallpaper, icons, the terminal window (holding <Session/>), start menu, taskbar.
 // Other windows are built on demand by src/lib/desktop. Content comes from src/content/desktop.ts.
 import '../styles/desktop.css';
-import { items, places, system, startLinks, idleMinutes, welcome, mail } from '../content/desktop';
+import { items, system, startLinks, idleMinutes, welcome, mail } from '../content/desktop';
+import { root } from '../content/files';
 
 interface Props { landing: boolean }   // "/" plays the landing; deep links open the terminal maximised
 const { landing } = Astro.props;
 
 const icon = (n: string, s: 16 | 32 = 32) => ({ src: `/icons/${n}-${s}.png`, srcset: `/icons/${n}-${s * 2}.png 2x`, width: s, height: s, alt: '' });
-const boot = { items, places, system, startLinks, idleMinutes, welcome, mail, landing };
+const boot = { root, system, startLinks, idleMinutes, welcome, mail, landing };
 const MIN = '<svg viewBox="0 0 11 11" aria-hidden="true"><rect x="2" y="8" width="6" height="2" fill="#fff"/></svg>';
 const MAX = '<svg viewBox="0 0 11 11" aria-hidden="true"><rect x="1.5" y="1.5" width="8" height="8" fill="none" stroke="#fff" stroke-width="1.4"/><rect x="1.5" y="1.5" width="8" height="2.2" fill="#fff"/></svg>';
 ---
