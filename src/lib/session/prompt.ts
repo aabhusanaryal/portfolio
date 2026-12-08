@@ -79,6 +79,13 @@ export function run(boot: Boot, raw: string) {
     print(cmd, !now ? 'back to normal.' : now === 'fall' ? 'everything falls. run it again to bring it back.' : now === 'explode' ? 'boom. click to blast it again.' : '3d, pinned. run it again to let go.');
     return;
   }
+  // not in /help: the ways people try to break a computer
+  const line = raw.trim().replace(/\s+/g, ' ');
+  if (/^(sudo )?rm -(rf|fr) (\/|\/\*|~|c:\\?)$/i.test(line) || /^(del|rd|rmdir)( \/s)?( \/q)? (c:\\windows\\)?system32$/i.test(line) || /^format c:$/i.test(line)) {
+    print(cmd, 'deleting system32...');
+    document.dispatchEvent(new CustomEvent('desk:crash'));
+    return;
+  }
   print(cmd, `${c}: command not found. type / for the list`);
 }
 

@@ -55,6 +55,7 @@
 }
 .tray img { width: 16px; height: 16px; }
 .tray .wifi { all: unset; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 2px; cursor: default; }
+.tray .wifi:active { transform: scale(.97); }
 .tray .wifi:hover { background: rgba(255, 255, 255, .15); } .tray .wifi:focus-visible { outline: 1px dotted #fff; }
 .clock { min-width: 52px; text-align: right; }
 
@@ -277,3 +278,14 @@ html[data-intro] .layer[data-layer='contact'] .city { visibility: hidden; }
 .mhead input { height: 21px; padding: 1px 4px; border: 1px solid #7f9db9; background: #fff; font: inherit; color: #000; }
 .mhead input[readonly] { background: #fff; color: #000; }
 .mailwin textarea { flex: 1; min-height: 0; margin: 0; padding: 8px 10px; border: 0; border-top: 1px solid #fff; resize: none; outline: none; background: #fff; color: #000; font: 13px/1.45 Arial, Helvetica, sans-serif; }
+
+/* ---- deleting system32 ---- */
+.dlg.deleting { display: flex; flex-direction: column; gap: 10px; }
+.dlg.deleting p { margin: 0; } .dlg.deleting .from { color: var(--muted); }
+.dlg.deleting .bar { height: 14px; padding: 1px; display: flex; gap: 2px; border: 1px solid #7f9db9; background: #fff; }
+.dlg.deleting .bar i { width: 8px; background: linear-gradient(#a8e8a8, #3fc43f 50%, #2aa52a); }
+[data-frozen] * { cursor: wait !important; }
+.bsod { position: absolute; inset: 0; z-index: 9900; display: grid; place-items: center; padding: 24px; background: #0a2ca0; color: #fff; cursor: none; font: 15px/1.5 'Lucida Console', 'IBM Plex Mono', monospace; outline: 0; }
+.bsod > div { width: min(720px, 100%); } .bsod p { margin: 0 0 1.1em; } .bsod .k { margin-top: 2em; }
+.bsod.off { background: #000; }
+@media (max-width: 760px) { .bsod { font-size: 12px; padding: 16px; } }

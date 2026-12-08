@@ -1,6 +1,8 @@
 // Entry for the desktop: the terminal window, icons, start menu, clock, the landing, and the idle easter egg.
 import { initWM, adopt, centred, focus, restore, reduce, phone, icon, type Win } from './wm';
-import { initApps, openItem, requestDelete, itemMenu, onBin, fs, type DeskBoot } from './apps';
+import { initApps, openItem, requestDelete, itemMenu, onBin, setFatal, fs, type DeskBoot } from './apps';
+import { initCrash, crash } from './crash';
+import { muted, setMuted } from './sound';
 
 const boot = JSON.parse(document.getElementById('desk-boot')!.textContent!) as DeskBoot;
 const desk = document.getElementById('desk')!;
@@ -173,8 +175,7 @@ document.addEventListener('tty:clear', () => {
 });
 
 const seen = (() => { try { return sessionStorage.getItem('xp-landed') === '1'; } catch { return true; } })();
-if (boot.landing && !seen && !reduce()) {
-  try { sessionStorage.setItem('xp-landed', '1'); } catch { /* private mode */ }
+function land() {
   termEl.style.visibility = 'hidden';
   desk.querySelector('.wall')!.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
   const delays = [0, 40, 70, 110, 140, 190, 220, 260, 290, 320];
@@ -186,6 +187,32 @@ if (boot.landing && !seen && !reduce()) {
     termEl.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: EASE });
     typeWelcome();
   }, 620);
+}
+if (boot.landing && !seen && !reduce()) {
+  try { sessionStorage.setItem('xp-landed', '1'); } catch { /* private mode */ }
+  land();
+}
+
+/* ---------- system32: deleting it crashes the desktop, which then starts again from the welcome line ---------- */
+initCrash(desk, () => {
+  if (term.min) restore(term);
+  focus(term); select(null); setStart(false);
+  document.getElementById('log')?.scrollTo({ top: 0, behavior: 'instant' });
+  if (!root.hasAttribute('data-intro')) { root.setAttribute('data-intro', ''); armIntro(); }
+  if (!reduce()) land();
+});
+setFatal(crash);
+
+/* ---------- volume: the tray speaker mutes the few sounds there are ---------- */
+const vol = document.getElementById('vol');
+if (vol) {
+  const paint = () => {
+    const off = muted(), n = off ? 'volume-muted' : 'volume', img = vol.querySelector('img')!;
+    img.src = `/icons/${n}-16.png`; img.srcset = `/icons/${n}-32.png 2x`;
+    vol.setAttribute('aria-pressed', String(off)); vol.title = off ? 'Volume (muted)' : 'Volume';
+  };
+  vol.addEventListener('click', () => { setMuted(!muted()); paint(); });
+  paint();
 }
 
 /* ---------- idle easter egg: "Installing Updates" ---------- */

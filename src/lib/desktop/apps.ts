@@ -3,6 +3,7 @@
 import type { DesktopItem } from '../../content/desktop';
 import { open, find, focus, restore, close, centred, cascade, setTitle, resizeTo, icon, reduce, type Win, type OpenOpts } from './wm';
 import { createFs, link, holds, type Fs } from './fs';
+import { play } from './sound';
 
 export interface DeskBoot {
   root: DesktopItem;
@@ -368,6 +369,7 @@ function shortcut(it: DesktopItem, o: OpenOpts) {
 }
 function problem(w: Win, it: DesktopItem) {
   if (!w.el.isConnected || w.title === 'Problem with Shortcut') return;
+  play('ding');
   setTitle(w, 'Problem with Shortcut'); resizeTo(w, 460, 170);
   const b = w.el.querySelector<HTMLElement>('.wbody')!;
   b.innerHTML = `<div class="dlg"><div class="row">${icon('warning')}<p>The item '${esc(it.exe!)}' that this shortcut refers to has been changed or moved, so this shortcut will no longer work properly.<br><br>Do you want to delete this shortcut?</p></div>
@@ -437,6 +439,7 @@ function mail(it: DesktopItem, o: OpenOpts) {
 }
 
 function message(id: string, title: string, text: string, ic: string, o: OpenOpts) {
+  if (ic === 'warning' && !find(id)) play('ding');
   return open({ id, title, icon: 'computer', fixed: true, body: (b, w) => {
     b.innerHTML = `<div class="dlg"><div class="row">${icon(ic)}<p>${esc(text)}</p></div><div class="acts c"><button type="button" class="btn" data-default>OK</button></div></div>`;
     const ok = b.querySelector<HTMLElement>('.btn')!; ok.addEventListener('click', () => close(w)); later(() => ok.focus(), 0);
