@@ -5,8 +5,10 @@ export const name = 'aabhusan aryal';
 
 export const headline = "i'm aabhusan, a software engineer who never stopped tinkering.";
 
-export const paragraphs: { age: number; text: string }[] = [
-  { age: 0, text: 'it started with crafts. in grade 7 i built a hydraulic dozer out of syringes, and a ball game in macromedia flash. a national newspaper ran a story on both. its last line says i want to be a software engineer.' },
+// `links`: phrases inside the text that open something on the desktop (an item id in src/content/desktop.ts)
+export const paragraphs: { age: number; text: string; links?: { phrase: string; open: string }[] }[] = [
+  { age: 0, text: 'it started with crafts. in grade 7 i built a hydraulic dozer out of syringes, and a ball game in macromedia flash. a national newspaper ran a story on both. its last line says i want to be a software engineer.',
+    links: [{ phrase: 'a ball game in macromedia flash', open: 'game' }, { phrase: 'a national newspaper ran a story on both', open: 'clipping' }] },
   { age: 0.5, text: "today i'm a senior software engineer at intuji. i lead client projects, mostly in laravel, postgres and node, with next.js and react on the front." },
   { age: 1, text: 'most of my code is written with ai now. what to build, and what to throw away, is still my call. i think good engineering starts with a curious mind.' },
 ];

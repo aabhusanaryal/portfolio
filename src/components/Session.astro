@@ -16,6 +16,11 @@ interface Props {
 const { start, notFound } = Astro.props;
 const cur = themes[defaultTheme]!;
 
+// a paragraph as html, with its linked phrases turned into buttons
+const escHtml = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const withLinks = (p: (typeof paragraphs)[number]) =>
+  (p.links ?? []).reduce((h, l) => h.replace(escHtml(l.phrase), `<button type="button" class="plink" data-open="${l.open}">${escHtml(l.phrase)}</button>`), escHtml(p.text));
+
 const boot = {
   start,
   notFound: notFound ?? null,
@@ -58,7 +63,7 @@ const boot = {
         <p class="anykey" aria-hidden="true"><span class="k">press any key to continue...</span><span class="t">tap to continue...</span></p>
         <p class="cmd" id="whoami-cmd">$ <span class="arg">/whoami</span></p>
         <h1 class="heading">{headline}</h1>
-        {paragraphs.map((p) => <p class="p" data-age={p.age}>{p.text}</p>)}
+        {paragraphs.map((p) => <p class="p" data-age={p.age} set:html={withLinks(p)} />)}
         {email && <p>say hello: <a href={`mailto:${email}`}>{email}</a></p>}
         <p class="next" aria-hidden="true">↓ /experience</p>
       </article>
@@ -73,7 +78,7 @@ const boot = {
               {r.timeline.map((t) => <p><span>{t.title}</span><span>{t.dates}</span></p>)}
             </div>
           )}
-          <ul>{r.bullets.map((b) => <li set:html={b} />)}</ul>
+          <ul>{r.bullets.map((b) => <li class="p" set:html={b} />)}</ul>
           {r.stack && <p class="stackline">stack: {r.stack}</p>}
           {i === roles.length - 1 && <p class="next" aria-hidden="true">↓ /contact</p>}
         </article>
@@ -82,7 +87,7 @@ const boot = {
       <article class="page contact" data-sec="contact" id="contact">
         <p class="cmd">$ /contact</p>
         <h2 class="heading">interested in building together?</h2>
-        <p>tell me what you're making. email is the best way to reach me.</p>
+        <p class="p">tell me what you're making. email is the best way to reach me.</p>
         {email && <p class="mail"><a href={`mailto:${email}`}>{email}</a></p>}
         <p class="links">{links.map((l, i) => <>{i > 0 && ' · '}<a href={l.href}>{l.label}</a></>)} · <a href="/cv.pdf">cv.pdf</a></p>
       </article>

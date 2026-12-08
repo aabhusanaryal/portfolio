@@ -32,7 +32,7 @@ export const items: DesktopItem[] = [
   { id: 'mail', label: 'E-mail', icon: 'mail', kind: 'mail', corner: true },
   { id: 'cv', label: 'cv.pdf', icon: 'pdf', kind: 'pdf', src: '/cv.pdf', corner: true },
   {
-    id: 'clipping', label: 'news_clipping.png', icon: 'image', kind: 'image', src: '/desktop/news-clipping.svg', corner: true,
+    id: 'clipping', label: 'news_clipping.jpg', icon: 'image', kind: 'image', src: '/desktop/news-clipping.jpg', corner: true,
     caption: 'a national newspaper ran a story on both. its last line says i want to be a software engineer.',
   },
   { id: 'game', label: 'my flash game', icon: 'flash', kind: 'game' },
