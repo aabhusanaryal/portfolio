@@ -39,6 +39,7 @@ const docs = 'C:\\Documents and Settings\\aabhusan\\My Documents';
 export const items: DesktopItem[] = [
   { id: 'computer', label: 'My Computer', icon: 'computer', kind: 'computer' },
   { id: 'terminal', label: "aabhusan's terminal", icon: 'terminal', kind: 'terminal' },
+  { id: 'projects', label: 'projects', icon: 'folder', kind: 'folder', path: `${docs}\\projects`, children: [], corner: true },
   { id: 'mail', label: 'E-mail', icon: 'mail', kind: 'mail', corner: true },
   { id: 'cv', label: 'cv.pdf', icon: 'pdf', kind: 'pdf', src: '/cv.pdf', corner: true },
   {
@@ -48,9 +49,6 @@ export const items: DesktopItem[] = [
   { id: 'game', label: 'my flash game', icon: 'flash', kind: 'game' },
   { id: 'vc', label: 'GTA Vice City', icon: 'vc', kind: 'shortcut', exe: 'gta-vc.exe' },
   { id: 'sa', label: 'GTA San Andreas', icon: 'sa', kind: 'shortcut', exe: 'gta_sa.exe' },
-  { id: 'projects', label: 'projects', icon: 'folder', kind: 'folder', path: `${docs}\\projects`, children: [] },
-  { id: 'hikes', label: 'hikes', icon: 'folder', kind: 'folder', path: `${docs}\\hikes`, children: [] },
-  { id: 'tinkering', label: 'tinkering', icon: 'folder', kind: 'folder', path: `${docs}\\tinkering`, children: [] },
   { id: 'bin', label: 'Recycle Bin', icon: 'trash', kind: 'folder', path: 'Recycle Bin', children: [] },
 ];
 

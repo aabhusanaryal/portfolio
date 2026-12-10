@@ -65,7 +65,7 @@ const computer = items.find((x) => x.id === 'computer')!;
 computer.path = 'My Computer';
 computer.children = [
   dir('shared', 'Shared Documents', [], { icon: 'folder-shared', path: 'C:\\Documents and Settings\\All Users\\Documents' }),
-  dir('docs', "aabhusan's Documents", [], { icon: 'home', path: `${home}\\My Documents`, also: ['projects', 'hikes', 'tinkering'] }),
+  dir('docs', "aabhusan's Documents", [], { icon: 'home', path: `${home}\\My Documents`, also: ['projects'] }),
   c,
   { id: 'dvd', label: 'DVD-RAM Drive (D:)', icon: 'optical', kind: 'drive', path: 'D:', type: 'CD Drive' },
 ];

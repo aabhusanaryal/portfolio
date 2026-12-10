@@ -69,7 +69,7 @@ const MAX = '<svg viewBox="0 0 11 11" aria-hidden="true"><rect x="1.5" y="1.5" w
       </div>
       <div class="sm-col r">
         <button type="button" role="menuitem" data-id="docs"><img {...icon('home')} />My Documents</button>
-        {['projects', 'hikes', 'tinkering', 'computer'].map((id) => { const it = items.find((x) => x.id === id)!; return <button type="button" role="menuitem" data-id={id}><img {...icon(it.icon)} />{it.label}</button>; })}
+        {['projects', 'computer'].map((id) => { const it = items.find((x) => x.id === id)!; return <button type="button" role="menuitem" data-id={id}><img {...icon(it.icon)} />{it.label}</button>; })}
         <button type="button" role="menuitem" data-id="props"><img {...icon('info')} />System Information</button>
         {startLinks.map((l) => <a role="menuitem" href={l.href} target="_blank" rel="noopener"><img {...icon('web')} />{l.label}</a>)}
       </div>
