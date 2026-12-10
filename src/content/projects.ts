@@ -32,8 +32,9 @@ open khaata.exe in this folder to split a bill yourself.
 
 export const khaataShots = [
   ['shot-1', 'a payment.png', 'a payment, read from the bank\'s message.'],
-  ['shot-2', 'who had what.png', 'who had what, ticked by hand.'],
-  ['shot-3', 'everyones share.png', 'everyone\'s share. the shares add up to the payment.'],
-  ['shot-4', 'people.png', 'people, and what each one owes.'],
-  ['shot-5', 'home.png', 'the month so far. only your share of the bill is counted.'],
+  ['shot-2', 'check items.png', 'the bill, read from a photo. it adds up to what the bank said.'],
+  ['shot-3', 'who had what.png', 'who had what, ticked by hand, one person at a time.'],
+  ['shot-4', 'everyones share.png', 'everyone\'s share. the shares add up to the payment.'],
+  ['shot-5', 'people.png', 'people, and what each one owes.'],
+  ['shot-6', 'home.png', 'the month so far. only your share of the bill is counted.'],
 ] as const;

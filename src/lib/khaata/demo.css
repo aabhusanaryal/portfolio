@@ -1,82 +1,52 @@
-/* The Khaata demo. Colours are the app's Apricot light theme (roles from its design system). */
+/* The Khaata demo around the app: the phone, the paper bill, the camera, and the bar under them.
+   The screens themselves are styled by app.css, taken from Khaata's design files. */
 .kh {
-  --ground: #f7f4ee; --card: #fff; --ink: #3b2219; --muted: #6b564a; --line: #ede8de; --outline: #94877e;
-  --block: #f1ae78; --soft: #f7d3b0; --block-line: #d9945d; --ok: #2f6b3c;
-  --kh-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --kh-ease: cubic-bezier(0.23, 1, 0.32, 1); --kh-hot: #e2671f;
   position: absolute; inset: 0; display: flex; flex-direction: column; background: #2b2a33; color: #e9e6f2;
   font: 13px/1.4 Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent;
 }
 .kh-stage { flex: 1; min-height: 0; position: relative; overflow: hidden; }
-.kh-scene { position: absolute; left: 50%; top: 50%; width: 720px; height: 800px; transform: translate(-50%, -50%); transform-origin: center; }
+.kh-scene { position: absolute; left: 50%; top: 50%; width: 760px; height: 830px; transform: translate(-50%, -50%); transform-origin: center; }
 
-/* the phone */
-.kh-phone { position: absolute; left: 20px; top: 14px; width: 384px; height: 772px; padding: 12px; border-radius: 46px; background: #111; box-shadow: 0 0 0 2px #3a3a3a, 0 30px 60px rgba(0, 0, 0, .45); }
-.kh-screen { position: relative; width: 360px; height: 748px; overflow: hidden; border-radius: 34px; background: var(--ground); color: var(--ink); font-size: 14px; font-variant-numeric: tabular-nums; }
-.kh-status { position: absolute; inset: 0 0 auto; z-index: 3; height: 34px; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; }
-.kh-view { position: absolute; inset: 34px 0 0; }
-.kh-page { position: absolute; inset: 0; display: flex; flex-direction: column; }
-.kh-pad { flex: 1; min-height: 0; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
-.kh h1 { margin: 4px 0 0; font: 800 30px/1.1 'Plus Jakarta Sans', Inter, system-ui, sans-serif; letter-spacing: -.8px; }
-.kh h1.kh-fig { font-size: 34px; }
-.kh i { font-style: normal; }
-.kh-hero i, .kh-fig i { font-size: 55%; }
-.kh-label { font-size: 12px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase; }
-.kh-sec { margin: 4px 0 -4px; font-size: 12px; font-weight: 600; color: var(--muted); }
-.kh-sub { margin: -6px 0 0; font-size: 13px; color: var(--muted); }
-.kh-block { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 18px 20px; border-radius: 26px; background: var(--block); }
-.kh-hero { font: 800 34px/1.1 'Plus Jakarta Sans', Inter, system-ui, sans-serif; letter-spacing: -.8px; }
-.kh-chip { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 5px 10px; border-radius: 99px; background: var(--soft); font-size: 12px; font-weight: 600; }
-.kh-chip svg { width: 14px; height: 14px; }
-.kh-ok { color: var(--ok); background: #dcefd9; }
-.kh-line { align-self: flex-start; }
-.kh-card { padding: 0 16px; border-radius: 22px; background: var(--card); }
-.kh-row { min-height: 60px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); }
-.kh-row:last-child { border-bottom: 0; }
-.kh-rt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.kh-rt b { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.kh-rt small { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.kh-amt { font-size: 15px; font-weight: 600; white-space: nowrap; } .kh-amt i { font-size: 80%; }
-.kh-av { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--line); font-size: 13px; font-weight: 700; }
-.kh-back { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--line); } .kh-back svg { width: 16px; height: 16px; }
-.kh-pills { display: flex; gap: 8px; padding: 12px 16px; }
-.kh-pill { padding: 8px 14px; border: 1.5px solid var(--outline); border-radius: 99px; font-size: 13px; font-weight: 600; }
-.kh-pill[data-on] { background: var(--ink); border-color: var(--ink); color: var(--card); }
-.kh-sms { padding: 14px 16px; font-size: 13px; color: var(--muted); }
-.kh-link { all: unset; box-sizing: border-box; width: 100%; min-height: 52px; display: flex; align-items: center; font-size: 15px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.kh-btn { all: unset; box-sizing: border-box; margin-top: auto; min-height: 52px; display: grid; place-items: center; border-radius: 99px; background: var(--ink); color: var(--card); font-size: 15px; font-weight: 700; cursor: pointer; transition: transform 140ms var(--kh-ease), opacity 160ms ease; }
-.kh-btn:disabled { background: var(--line); color: var(--outline); cursor: default; }
-.kh-btn:not(:disabled):active, .kh-link:active, .kh-notif:active { transform: scale(.97); }
-.kh-step { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--muted); }
+/* the phone: a plain bezel around Khaata's 390 x 780 screen */
+.kh-phone { position: absolute; left: 20px; top: 13px; width: 414px; height: 804px; padding: 12px; border-radius: 50px; background: #111; box-shadow: 0 0 0 2px #3a3a3a, 0 30px 60px rgba(0, 0, 0, .45); }
+.kh-screen { position: relative; width: 390px; height: 780px; overflow: hidden; border-radius: 38px; background: var(--ground); }
+.kh-view { position: absolute; inset: 0; }
+.kh-view > .phone { position: absolute; inset: 0; width: auto; height: auto; border-radius: 0; box-shadow: none; }
+.kh-view > .phone > .scroll { padding-top: 40px; }
+.kh-view > .phone > .scroll > .nav { margin-top: auto; }
+.kh-status { position: absolute; inset: 0 0 auto; z-index: 4; height: 34px; padding: 0 26px; display: flex; align-items: center; justify-content: space-between; font: 600 13px/1 Inter, system-ui, sans-serif; color: var(--ink); pointer-events: none; }
+.kh[data-camera] .kh-status { color: #f6ebdf; }
+.kh-sig { display: flex; align-items: flex-end; gap: 2px; height: 11px; }
+.kh-sig i { width: 3px; background: currentColor; border-radius: 1px; }
+.kh-sig i:nth-child(1) { height: 4px; } .kh-sig i:nth-child(2) { height: 6px; } .kh-sig i:nth-child(3) { height: 8px; } .kh-sig i:nth-child(4) { height: 11px; }
+.kh-sig b { width: 20px; height: 10px; margin-left: 6px; border: 1.5px solid currentColor; border-radius: 3px; box-shadow: inset 12px 0 0 -1px currentColor; }
 
-/* floating bottom bar: the app's one shadow */
-.kh-nav { position: absolute; left: 16px; right: 16px; bottom: 16px; height: 56px; display: flex; padding: 6px; border-radius: 99px; background: var(--card); box-shadow: 0 6px 20px rgba(59, 34, 25, .14); }
-.kh-nav button { all: unset; flex: 1; display: grid; place-items: center; border-radius: 99px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
-.kh-nav button[aria-current] { background: var(--ink); color: var(--card); }
-.kh-nav button:disabled, .kh-nav[data-off] button { cursor: default; }
-.kh-nav[data-off] button:not([aria-current]) { opacity: .55; }
+/* placeholders that look like the app's inputs */
+.kh-app .kh-ph { display: flex; align-items: center; color: var(--muted); }
 
-/* the bank message */
-.kh-notif { all: unset; box-sizing: border-box; position: absolute; left: 10px; width: calc(100% - 20px); top: 10px; z-index: 5; display: flex; gap: 10px; padding: 12px 14px; border-radius: 22px; background: #fff; color: #1c1c1c; box-shadow: 0 10px 30px rgba(0, 0, 0, .22); font-size: 13px; line-height: 1.35; cursor: pointer; transition: transform 140ms var(--kh-ease); }
+/* the bank's message, as the phone shows a notification */
+.kh-notif { all: unset; box-sizing: border-box; position: absolute; left: 10px; width: calc(100% - 20px); top: 10px; z-index: 5; display: flex; gap: 10px; padding: 12px 14px; border-radius: 22px; background: #fff; color: #1c1c1c; box-shadow: 0 10px 30px rgba(0, 0, 0, .22); font: 13px/1.35 Inter, system-ui, sans-serif; cursor: pointer; transition: transform 140ms var(--kh-ease); }
 .kh-notif b { display: block; font-size: 13px; } .kh-notif small { font-weight: 400; color: #777; }
+.kh-notif:active { transform: scale(.97); }
 .kh-nicon { width: 34px; height: 34px; flex: none; display: grid; place-items: center; border-radius: 10px; background: #161616; color: #ebdda0; font: 800 14px/1 'Plus Jakarta Sans', system-ui, sans-serif; }
 
-/* camera */
-.kh-cam { position: absolute; inset: -34px 0 0; padding: 46px 16px 0; display: flex; flex-direction: column; align-items: center; gap: 14px; background: #141210; color: #f6ebdf; }
-.kh-cam .kh-step { align-self: stretch; color: #bba898; }
-.kh-lens { position: relative; width: 300px; height: 520px; overflow: hidden; border-radius: 18px; background: #5a4a3c radial-gradient(circle at 30% 20%, #7a6654, #4a3c30); }
-.kh-paper { position: absolute; left: 50%; top: 50%; width: 260px; transform: translate(-50%, -50%) rotate(-2deg) scale(.96); }
+/* the phone's camera */
+.kh-app .kh-cam { background: #141210; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding-top: 30px; }
+.kh-lens { position: relative; width: 330px; height: 560px; overflow: hidden; border-radius: 18px; background: #5a4a3c radial-gradient(circle at 30% 20%, #7a6654, #4a3c30); }
+.kh-paper { position: absolute; left: 50%; top: 50%; width: 270px; transform: translate(-50%, -50%) rotate(-2deg); }
 .kh-sweep { position: absolute; left: 0; right: 0; top: -2px; height: 2px; background: #ffe9a8; box-shadow: 0 0 14px 4px rgba(255, 233, 168, .6); opacity: 0; }
 .kh-lens[data-scanning] .kh-sweep { opacity: 1; }
 .kh-corner { position: absolute; width: 22px; height: 22px; border: 3px solid #fff; opacity: .85; }
 .kh-corner.a { left: 10px; top: 10px; border-right: 0; border-bottom: 0; border-radius: 6px 0 0; } .kh-corner.b { right: 10px; top: 10px; border-left: 0; border-bottom: 0; border-radius: 0 6px 0 0; }
 .kh-corner.c { left: 10px; bottom: 10px; border-right: 0; border-top: 0; border-radius: 0 0 0 6px; } .kh-corner.d { right: 10px; bottom: 10px; border-left: 0; border-top: 0; border-radius: 0 0 6px; }
-.kh-shutter { all: unset; width: 68px; height: 68px; display: grid; place-items: center; border-radius: 50%; border: 4px solid #fff; cursor: pointer; transition: transform 140ms var(--kh-ease); }
+.kh-shutter { all: unset; position: relative; width: 68px; height: 68px; display: grid; place-items: center; border-radius: 50%; border: 4px solid #fff; cursor: pointer; transition: transform 140ms var(--kh-ease); }
 .kh-shutter i { width: 54px; height: 54px; border-radius: 50%; background: #fff; }
 .kh-shutter:active { transform: scale(.95); }
 
 /* the paper bill */
 .kh-bill, .kh-paper { padding: 16px 14px 14px; background: #fdfcf7; color: #262320; font: 11.5px/1.55 'IBM Plex Mono', 'Courier New', monospace; box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
-.kh-bill { position: absolute; left: 436px; top: 150px; width: 260px; transform: rotate(4deg); transition: transform 300ms var(--kh-ease), opacity 200ms ease; }
+.kh-bill { position: absolute; left: 470px; top: 170px; width: 270px; transform: rotate(4deg); transition: transform 300ms var(--kh-ease), opacity 200ms ease; }
 .kb-head { display: flex; flex-direction: column; align-items: center; margin-bottom: 10px; text-align: center; } .kb-head b { font-size: 13px; letter-spacing: 1px; }
 .kb-l { display: flex; justify-content: space-between; gap: 10px; padding: 0 3px; border: 1px solid transparent; transition: border-color 80ms ease, background-color 80ms ease; }
 .kb-l span:first-child { min-width: 0; }
@@ -84,33 +54,19 @@
 .kb-rule { margin: 5px 0; border-top: 1px dashed #8a857c; }
 .kb-foot { margin-top: 10px; text-align: center; }
 
-/* who had what */
-.kh-grid { display: flex; flex-direction: column; padding: 4px 12px; border-radius: 22px; background: var(--card); }
-.kh-gh, .kh-gr { display: grid; grid-template-columns: 1fr repeat(4, 44px); align-items: center; gap: 2px; }
-.kh-gh { padding: 8px 0 4px; } .kh-gh .kh-av { width: 34px; height: 34px; justify-self: center; font-size: 11px; }
-.kh-gr { min-height: 56px; border-top: 1px solid var(--line); }
-.kh-gr .kh-rt b { font-size: 14px; line-height: 1.25; white-space: normal; }
-.kh-gr { padding: 6px 0; }
-.kh-tick { all: unset; position: relative; width: 44px; height: 44px; display: grid; place-items: center; cursor: default; }
-.kh-tick::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; border: 1.5px solid var(--outline); transition: background-color 160ms ease, border-color 160ms ease; }
-.kh-tick svg { position: relative; width: 14px; height: 14px; color: var(--card); opacity: 0; transform: scale(.8); transition: opacity 120ms ease, transform 160ms var(--kh-ease); }
-.kh-tick[aria-pressed='true']::before { background: var(--ink); border-color: var(--ink); }
-.kh-tick[aria-pressed='true'] svg { opacity: 1; transform: none; }
-.kh-tick[data-target] { cursor: pointer; }
-.kh-shares { flex-direction: row; justify-content: space-between; padding: 14px 16px; border-radius: 22px; }
-.kh-shares span { display: flex; flex-direction: column; } .kh-shares small { font-size: 11px; font-weight: 600; } .kh-shares b { font-size: 14px; }
-
 /* the one thing to tap pulses; the demo's own tap leaves a ripple */
-.kh [data-target] { position: relative; }
-.kh [data-target]::after { content: ''; position: absolute; inset: -4px; border-radius: inherit; border: 2px solid #e2671f; pointer-events: none; animation: kh-pulse 1.4s ease-out infinite; }
-.kh-tick[data-target]::after { inset: 4px; border-radius: 50%; }
-.kh-link[data-target]::after { inset: 8px -8px; border-radius: 14px; }
-.kh-shutter[data-target]::after { inset: -10px; border-radius: 50%; }
-@keyframes kh-pulse { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.12); } }
-.kh-ghost { position: absolute; z-index: 9; width: 56px; height: 56px; border-radius: 50%; background: #e2671f; pointer-events: none; }
-.kh :focus-visible { outline: 2px solid #e2671f; outline-offset: 2px; }
+.kh [data-target] { position: relative; cursor: pointer; }
+.kh [data-target]::after { content: ''; position: absolute; inset: -4px; border-radius: inherit; border: 2px solid var(--kh-hot); pointer-events: none; animation: kh-pulse 1.4s ease-out infinite; }
+.kh .line[data-target]::after { inset: 2px -6px; border-radius: 14px; }
+.kh .kh-shutter[data-target]::after { inset: -10px; border-radius: 50%; }
+.kh .kh-notif[data-target]::after { border-radius: 26px; }
+@keyframes kh-pulse { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.06); } }
+.kh-ghost { position: absolute; z-index: 9; width: 56px; height: 56px; border-radius: 50%; background: var(--kh-hot); pointer-events: none; }
+.kh :focus-visible { outline: 2px solid var(--kh-hot); outline-offset: 2px; }
+.kh-app .main:disabled { opacity: .35; }
+.kh-app .line > b, .kh-app .line > .dim:last-child { white-space: nowrap; }
 
-/* under the phone: what to do, where you are */
+/* under the phone: what to do, and where you are */
 .kh-foot { flex: none; display: flex; align-items: center; gap: 14px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #1f1e26; border-top: 1px solid #3a3944; }
 .kh-cap { flex: 1; min-width: 0; margin: 0; font-size: 13px; }
 .kh-dots { display: flex; gap: 2px; }
@@ -121,18 +77,21 @@
 .kh-again:active { transform: scale(.97); }
 @media (hover: hover) and (pointer: fine) { .kh-again:hover { border-color: #a9a6bd; } .kh-dots button:hover::before { background: #c9c6dd; } }
 
-/* on a phone the app is the screen: no frame, and the bill waits as a card at the bottom edge */
-.kh:not([data-frame]) .kh-scene { left: 0; top: 0; width: 360px; transform-origin: 0 0; }
+/* on a phone the app is the screen: no bezel, and the bill appears only in the camera */
+.kh:not([data-frame]) .kh-scene { left: 0; top: 0; width: 390px; transform-origin: 0 0; }
 .kh:not([data-frame]) .kh-phone { position: absolute; inset: 0; width: auto; height: auto; padding: 0; border-radius: 0; box-shadow: none; background: none; }
 .kh:not([data-frame]) .kh-screen { width: 100%; height: 100%; border-radius: 0; }
-.kh:not([data-frame]) .kh-status { display: none; } .kh:not([data-frame]) .kh-view { inset: 0; } .kh:not([data-frame]) .kh-cam { inset: 0; padding-top: 14px; }
-.kh:not([data-frame]) .kh-lens { height: min(520px, calc(100% - 130px)); }
-.kh:not([data-frame]) .kh-bill { left: 50px; top: auto; bottom: -250px; z-index: 6; transform: rotate(-2deg); pointer-events: none; }
-.kh:not([data-frame])[data-step='2'] .kh-bill { transform: translateY(-44px) rotate(-2deg); }
-.kh:not([data-frame])[data-step='1'] .kh-bill, .kh:not([data-frame]):is([data-step='3'], [data-step='4'], [data-step='5'], [data-step='6']) .kh-bill { opacity: 0; }
+.kh:not([data-frame]) .kh-status { display: none; }
+.kh:not([data-frame]) .kh-view > .phone > .scroll { padding-top: 16px; }
+.kh:not([data-frame]) .kh-lens { height: min(560px, calc(100% - 130px)); }
+.kh:not([data-frame]) .kh-bill { display: none; }
 .kh:not([data-frame]) .kh-foot { flex-wrap: wrap; gap: 8px 12px; } .kh:not([data-frame]) .kh-cap { flex-basis: 100%; }
 
 @media (prefers-reduced-motion: reduce) {
   .kh [data-target]::after { animation: none; opacity: .9; }
-  .kh-bill, .kh-tick::before, .kh-tick svg, .kh-btn, .kh-dots button::before { transition: none; }
+  .kh-bill, .kh-dots button::before { transition: none; }
 }
+
+/* screenshots for the projects folder: no pulse, square corners */
+.kh[data-shot] [data-target]::after { display: none; }
+.kh[data-shot] .kh-screen { border-radius: 0; }
