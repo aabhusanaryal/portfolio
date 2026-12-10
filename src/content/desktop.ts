@@ -42,7 +42,7 @@ export const items: DesktopItem[] = [
   { id: 'mail', label: 'E-mail', icon: 'mail', kind: 'mail', corner: true },
   { id: 'cv', label: 'cv.pdf', icon: 'pdf', kind: 'pdf', src: '/cv.pdf', corner: true },
   {
-    id: 'clipping', label: 'news_clipping.jpg', icon: 'image', kind: 'image', src: '/desktop/news-clipping.jpg', corner: true,
+    id: 'clipping', label: 'news_clipping.jpg', icon: 'image', kind: 'image', src: '/desktop/news-clipping.jpg?v=2', corner: true,
     alt: 'a newspaper page about a grade 7 student who built a hydraulic dozer and a flash game, with photos of him holding the dozer.',
   },
   { id: 'game', label: 'my flash game', icon: 'flash', kind: 'game' },

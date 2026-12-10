@@ -342,7 +342,7 @@ function sysProps(o: OpenOpts) {
 
 /* ---------- viewers ---------- */
 function picture(it: DesktopItem, o: OpenOpts) {
-  return open({ id: it.id, title: `${it.label} - Windows Picture and Fax Viewer`, icon: it.icon, body: (b) => {
+  return open({ id: it.id, title: `${it.label} - Picture Viewer`, icon: it.icon, body: (b) => {
     b.innerHTML = `<div class="viewer"><div class="pic"><img src="${it.src}" alt="${esc(it.alt ?? it.caption ?? it.label)}"></div>${it.caption ? `<p class="cap">${esc(it.caption)}</p>` : ''}</div>`;
   } }, cascade(480, 640), o);
 }
