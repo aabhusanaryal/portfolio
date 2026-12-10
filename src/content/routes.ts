@@ -15,6 +15,8 @@ export const views: View[] = [
     description: r.bullets[0]!.replace(/<[^>]+>/g, ''),
   })),
   { path: '/projects/khaata', section: 'whoami', open: 'khaata-demo', image: '/og/khaata.png', title: `khaata · ${site}`, description: 'khaata turns bank messages into a record of what you spent. try splitting a restaurant bill by scanning the receipt.' },
+  { path: '/projects/marga', section: 'whoami', open: 'marga-demo', title: `marga · ${site}`, description: 'marga finds the buses that connect two stops in the kathmandu valley. try the app in your browser.' },
+  { path: '/projects/kshetra', section: 'whoami', open: 'kshetra-demo', title: `kshetra · ${site}`, description: 'kshetra plots 2d vector fields. type a function, or move two charges and watch the field change.' },
   { path: '/contact', section: 'contact', title: `/contact · ${site}`, description: `interested in building together? get in touch with ${site}.` },
 ];
 

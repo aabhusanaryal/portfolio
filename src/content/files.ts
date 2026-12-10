@@ -1,7 +1,7 @@
 // The file tree behind the desktop and My Computer. One tree: the desktop, the explorer, the address bar
 // and the terminal all read it. `also` lists items that live in a second folder as well; link() in src/lib/desktop/fs.ts joins them up.
 import { items, type DesktopItem } from './desktop';
-import { khaataReadme, khaataShots } from './projects';
+import { khaataReadme, khaataShots, kshetraReadme, kshetraShots, margaReadme, margaShots } from './projects';
 
 const home = 'C:\\Documents and Settings\\aabhusan';
 const dir = (id: string, label: string, children: DesktopItem[] = [], extra: Partial<DesktopItem> = {}): DesktopItem =>
@@ -48,6 +48,16 @@ items.find((x) => x.id === 'projects')!.children = [
     { id: 'khaata-demo', label: 'khaata.exe', icon: 'khaata', kind: 'app', app: 'khaata' },
     { id: 'khaata-readme', label: 'readme.txt', icon: 'text', kind: 'text', text: khaataReadme },
     dir('khaata-shots', 'screenshots', khaataShots.map(([id, label, caption]): DesktopItem => ({ id: `khaata-${id}`, label, icon: 'image', kind: 'image', type: 'PNG Image', src: `/projects/khaata/${id}.png`, caption }))),
+  ]),
+  dir('marga', 'marga', [
+    { id: 'marga-demo', label: 'marga.exe', icon: 'marga', kind: 'app', app: 'marga' },
+    { id: 'marga-readme', label: 'readme.txt', icon: 'text', kind: 'text', text: margaReadme },
+    dir('marga-shots', 'screenshots', margaShots.map(([id, label, caption]): DesktopItem => ({ id: `marga-${id}`, label, icon: 'image', kind: 'image', type: 'PNG Image', src: `/projects/marga/${id}.png`, caption }))),
+  ]),
+  dir('kshetra', 'kshetra', [
+    { id: 'kshetra-demo', label: 'kshetra.exe', icon: 'kshetra', kind: 'app', app: 'kshetra' },
+    { id: 'kshetra-readme', label: 'readme.txt', icon: 'text', kind: 'text', text: kshetraReadme },
+    dir('kshetra-shots', 'screenshots', kshetraShots.map(([id, label, caption]): DesktopItem => ({ id: `kshetra-${id}`, label, icon: 'image', kind: 'image', type: 'PNG Image', src: `/projects/kshetra/${id}.png`, caption }))),
   ]),
 ];
 

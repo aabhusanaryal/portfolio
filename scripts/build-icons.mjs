@@ -51,7 +51,7 @@ for (const s of [16, 32, 64]) {
 }
 
 // our own drawings, rendered at each size
-const OWN = ['vc', 'sa', 'flash', 'disc-yellow', 'khaata'];
+const OWN = ['vc', 'sa', 'flash', 'disc-yellow', 'khaata', 'marga', 'kshetra'];
 for (const name of OWN) {
   const svg = 'data:image/svg+xml;base64,' + readFileSync(join(root, 'scripts', 'icons', `${name}.svg`)).toString('base64');
   for (const s of [16, 32, 64]) shot(frame(`<img src="${svg}" width="${s}" height="${s}" style="display:block">`, s), s, join(out, `${name}-${s}.png`));
@@ -59,6 +59,6 @@ for (const name of OWN) {
 
 rmSync(tmp, { recursive: true, force: true });
 writeFileSync(join(out, 'CREDITS.txt'), `Icons from the Tango Icon Library 0.8.90 (tango.freedesktop.org), released into the public domain by its authors.
-pdf-*.png is Tango's text-x-generic with a red band added. vc-*, sa-*, flash-* and disc-yellow-*.png are drawn for this site (scripts/icons). khaata-*.png is the app's own icon. File names here are our own.
+pdf-*.png is Tango's text-x-generic with a red band added. vc-*, sa-*, flash-* and disc-yellow-*.png are drawn for this site (scripts/icons). khaata-*.png and marga-*.png are those apps' own icons; kshetra-*.png is drawn for this site. File names here are our own.
 `);
 console.log('wrote', Object.keys(ICONS).length + 1 + OWN.length, 'icons to', out);

@@ -38,3 +38,80 @@ export const khaataShots = [
   ['shot-5', 'people.png', 'people, and what each one owes.'],
   ['shot-6', 'home.png', 'the month so far. only your share of the bill is counted.'],
 ] as const;
+
+export const margaReadme = `marga
+=====
+
+marga finds the buses that connect two stops in the kathmandu valley.
+the routes come from the people who ride them: anyone can add one, and
+other riders vote on whether it is right.
+
+what it does
+------------
+- pick a start and a destination, by searching or by tapping stops on
+  the map. marga lists the ways to get there, with any change of bus,
+  and draws the route on the map.
+- each ride shows its distance and an estimated fare.
+- add a route you know by tapping its stops on the map in order, with
+  the yatayat that runs it and the kind of vehicle.
+- new routes wait under pending until other riders vote on them.
+
+this folder
+-----------
+marga.exe is the app, ported to the browser. the real app talked to a
+server; this one runs on a sample network of real places in the valley.
+its lines, operators and fares are examples, not a timetable.
+
+built with
+----------
+vue, ionic and capacitor for android, with leaflet maps, in 2023 with
+a teammate. the port is typescript and leaflet.
+
+source: github.com/aabhusanaryal/Marga
+`;
+
+export const margaShots = [
+  ['shot-1', 'find a route.png', 'the ways to get from kalanki to chabahil.'],
+  ['shot-2', 'the route.png', 'one bus on the ring road, with its distance and fare.'],
+  ['shot-3', 'add a route.png', 'adding a route by tapping its stops on the map.'],
+  ['shot-4', 'review.png', 'a route someone added, waiting for votes.'],
+] as const;
+
+export const kshetraReadme = `kshetra
+=======
+
+a 2d vector field plotter. you give it a vector valued function and it
+draws an arrow at every point of a grid, coloured from blue for the
+weakest to red for the strongest.
+
+i built it in 2021 with two classmates, as the mini project for object
+oriented programming (ct501) at the institute of engineering,
+tribhuvan university. it was a native app in c++, drawn with sfml.
+
+what it does
+------------
+- common functions: curl, a source, a sink, a charge at the origin,
+  and pairs of charges.
+- custom functions: type fx and fy with x, y, numbers, pi, sin, cos,
+  tan and + - * / ^.
+- hover an arrow to read its magnitude, angle and position.
+- a slider zooms the grid in and out.
+
+this folder
+-----------
+kshetra.exe is a port to the browser, with the same three screens. on
+the charge functions, drag the charges, or move them with w a s d and
+the arrow keys as in the original.
+
+built with
+----------
+c++ and sfml. the port is typescript and canvas.
+
+source: github.com/aabhusanaryal/Kshetra
+`;
+
+export const kshetraShots = [
+  ['shot-1', 'main menu.png', 'the main menu.'],
+  ['shot-2', 'common functions.png', 'curl, one of the common functions.'],
+  ['shot-3', 'custom functions.png', 'plotting a function typed in.'],
+] as const;

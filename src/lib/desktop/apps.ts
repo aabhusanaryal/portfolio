@@ -49,7 +49,7 @@ export function openItem(id: string, from?: Element | null, o: OpenOpts = {}): W
     case 'computer': case 'folder': case 'drive': return browse(id, opts);
     case 'text': return notepad(it, opts);
     case 'swf': return message(`err-${id}`, it.label, `Cannot play '${it.label}'. The plug-in that ran it was switched off for good in 2020.`, 'warning', opts);
-    case 'app': return it.app === 'khaata' ? khaata(it, opts) : undefined;
+    case 'app': return it.app === 'khaata' ? khaata(it, opts) : it.app === 'kshetra' ? kshetra(it, opts) : it.app === 'marga' ? marga(it, opts) : undefined;
     case 'sysfile': return message(`err-${id}`, it.label, `Windows cannot open '${it.label}'. It is a file the system uses.`, 'warning', opts);
     case 'image': return picture(it, opts);
     case 'pdf': return pdf(it, opts);
@@ -278,6 +278,26 @@ function khaata(it: DesktopItem, o: OpenOpts) {
         if (b.closest('.win')?.hasAttribute('data-min')) demo.pause();   // minimised before it loaded
       });
     } }, centred(900, 740), o);
+}
+
+/** Kshetra, the vector field plotter, ported to the browser */
+function kshetra(it: DesktopItem, o: OpenOpts) {
+  let app: { destroy(): void } | null = null;
+  return open({ id: it.id, title: 'Kshetra', icon: it.icon, onClose: () => app?.destroy(),
+    body: (b) => {
+      b.classList.add('appbody');
+      import('../kshetra/app').then((m) => { if (b.isConnected) app = m.mountKshetra(b); });
+    } }, centred(980, 600), o);
+}
+
+/** Marga, a phone app, in a phone-shaped window */
+function marga(it: DesktopItem, o: OpenOpts) {
+  let app: { destroy(): void } | null = null;
+  return open({ id: it.id, title: 'marga (preview)', icon: it.icon, onClose: () => app?.destroy(),
+    body: (b) => {
+      b.classList.add('appbody');
+      import('../marga/app').then((m) => { if (b.isConnected) app = m.mountMarga(b); });
+    } }, centred(430, 800), o);
 }
 
 /* ---------- Notepad ---------- */

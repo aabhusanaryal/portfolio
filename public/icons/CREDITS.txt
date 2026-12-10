@@ -1,2 +1,2 @@
 Icons from the Tango Icon Library 0.8.90 (tango.freedesktop.org), released into the public domain by its authors.
-pdf-*.png is Tango's text-x-generic with a red band added. vc-*, sa-*, flash-* and disc-yellow-*.png are drawn for this site (scripts/icons). khaata-*.png is the app's own icon. File names here are our own.
+pdf-*.png is Tango's text-x-generic with a red band added. vc-*, sa-*, flash-* and disc-yellow-*.png are drawn for this site (scripts/icons). khaata-*.png and marga-*.png are those apps' own icons; kshetra-*.png is drawn for this site. File names here are our own.
