@@ -51,7 +51,7 @@
 .mg-pin { width: 26px; height: 26px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: grid; place-items: center; color: #fff; font: 700 12px/1 Roboto, system-ui, sans-serif; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); border: 2px solid #fff; }
 .mg-pin span { transform: rotate(45deg); }
 .mg-num { width: 22px; height: 22px; border-radius: 50%; background: var(--mg-blue); color: #fff; display: grid; place-items: center; font: 700 11px/1 Roboto, system-ui, sans-serif; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
-.mg-hint { position: absolute; left: 12px; right: 12px; top: 10px; z-index: 450; padding: 8px 12px; border-radius: 8px; background: rgba(255, 255, 255, .94); box-shadow: 0 2px 8px rgba(0, 0, 0, .15); font-size: 13px; pointer-events: none; }
+.mg-hint { position: absolute; left: 56px; right: 12px; top: 10px; z-index: 450; padding: 8px 12px; border-radius: 8px; background: rgba(255, 255, 255, .94); box-shadow: 0 2px 8px rgba(0, 0, 0, .15); font-size: 13px; pointer-events: none; }
 .mg-hint[hidden] { display: none; }
 
 /* the add tab's buttons, as Ionic fab buttons */
@@ -166,10 +166,32 @@
 .mg-tabs button[aria-current='page'] { color: var(--mg-blue); }
 .mg-tabs svg { width: 22px; height: 22px; }
 
-.mg-toast { position: absolute; left: 12px; right: 12px; bottom: 70px; z-index: 2000; display: flex; align-items: center; gap: 10px; padding: 10px 8px 10px 14px; border-radius: 8px; background: #2f3237; color: #fff; font-size: 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, .3); transform: translateY(0); opacity: 1; transition: transform 320ms var(--mg-ease), opacity 200ms ease; }
+.mg-toast { position: absolute; left: 12px; right: 12px; bottom: calc(var(--mg-foot, 0px) + 70px); z-index: 2000; display: flex; align-items: center; gap: 10px; padding: 10px 8px 10px 14px; border-radius: 8px; background: #2f3237; color: #fff; font-size: 14px; box-shadow: 0 6px 18px rgba(0, 0, 0, .3); transform: translateY(0); opacity: 1; transition: transform 320ms var(--mg-ease), opacity 200ms ease; }
 .mg-toast[hidden] { display: flex; transform: translateY(16px); opacity: 0; visibility: hidden; transition: transform 200ms var(--mg-ease), opacity 160ms ease, visibility 0s 200ms; }
 .mg-toast span { flex: 1; }
 .mg-toast button { border: 0; background: none; color: #9cc1ff; font-weight: 500; padding: 4px 8px; }
 
 .mg :focus-visible { outline: 2px solid var(--mg-blue); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .mg-sheet, .mg-modal, .mg-toast, .mg-tut, .mg-btn, .mg-fab, .mg-card { transition: none !important; } }
+
+/* the walkthrough: the bar under the tabs, and the one thing to tap */
+.mg-tabsfoot { flex: none; position: relative; z-index: 700; }
+.mg-foot { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 7px 10px 7px 14px; background: #2b2a33; color: #e9e6f2; font-size: 12.5px; line-height: 1.35; }
+.mg-cap { flex: 1; margin: 0; }
+.mg-again { flex: none; border: 1px solid rgba(255, 255, 255, .25); border-radius: 999px; background: transparent; color: #e9e6f2 !important; padding: 5px 12px; font-size: 12px !important; transition: background-color 150ms ease; }
+.mg-again:hover { background: rgba(255, 255, 255, .1); }
+.mg { --mg-foot: 46px; }
+.mg [data-target] { position: relative; animation: mg-pulse 1.5s ease-out infinite; }
+@keyframes mg-pulse { 0% { box-shadow: 0 0 0 0 rgba(226, 103, 31, .6); } 70% { box-shadow: 0 0 0 12px rgba(226, 103, 31, 0); } 100% { box-shadow: 0 0 0 0 rgba(226, 103, 31, 0); } }
+.mg-tabs button[data-target] { border-radius: 12px; }
+.mg-by { margin: -2px 0 6px; color: var(--mg-muted); font-size: 12px; }
+.mg-ch { margin: 18px 0 6px; font-size: 15px; font-weight: 500; }
+.mg-comments { list-style: none; margin: 0; padding: 0; }
+.mg-comments li { padding: 8px 0; border-bottom: 1px solid var(--mg-line); font-size: 13px; }
+.mg-comments li span { color: var(--mg-muted); font-size: 12px; }
+.mg-comments li p { margin: 3px 0 0; }
+.mg-comments li.none { color: var(--mg-muted); }
+.mg-say { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+.mg-say input { flex: 1; min-width: 0; height: 38px; border: 1px solid var(--mg-line); border-radius: 8px; padding: 0 10px; outline: none; font-size: 14px; }
+.mg-say input:focus { border-color: var(--mg-blue); }
+@media (prefers-reduced-motion: reduce) { .mg [data-target] { animation: none; box-shadow: 0 0 0 3px rgba(226, 103, 31, .7); } }

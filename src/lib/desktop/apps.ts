@@ -292,12 +292,16 @@ function kshetra(it: DesktopItem, o: OpenOpts) {
 
 /** Marga, a phone app, in a phone-shaped window */
 function marga(it: DesktopItem, o: OpenOpts) {
-  let app: { destroy(): void } | null = null;
-  return open({ id: it.id, title: 'marga (preview)', icon: it.icon, onClose: () => app?.destroy(),
+  let app: { pause(): void; resume(): void; destroy(): void } | null = null;
+  return open({ id: it.id, title: 'marga (preview)', icon: it.icon, onHide: () => app?.pause(), onShow: () => app?.resume(), onClose: () => app?.destroy(),
     body: (b) => {
       b.classList.add('appbody');
-      import('../marga/app').then((m) => { if (b.isConnected) app = m.mountMarga(b); });
-    } }, centred(430, 800), o);
+      import('../marga/app').then((m) => {
+        if (!b.isConnected) return;
+        app = m.mountMarga(b);
+        if (b.closest('.win')?.hasAttribute('data-min')) app.pause();   // minimised before it loaded
+      });
+    } }, centred(430, 846), o);
 }
 
 /* ---------- Notepad ---------- */

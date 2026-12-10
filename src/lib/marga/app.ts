@@ -2,15 +2,18 @@
 // add a route you know by tapping its stops on the map, review the routes others added, and a profile.
 // The app talked to a server; here a sample network of the Kathmandu valley stands in for it, and what
 // you add or vote on lasts until the window closes.
+// Like the Khaata demo, it opens on a walkthrough: one thing pulses at a time, and left alone for four
+// seconds the demo taps it itself. Tapping anything else steps out of the walkthrough to explore.
 import 'leaflet/dist/leaflet.css';
 import './app.css';
 import L from 'leaflet';
 import { NETWORK } from './network.ts';
 import { fare, findTrips, rideMeters, rideShape, rideStops, tripMeters, type Line, type Trip } from './routing.ts';
 
-export interface Marga { destroy(): void }
+export interface Marga { pause(): void; resume(): void; destroy(): void }
 
-interface Route extends Line { approved: boolean; up: number; down: number; vote: 0 | 1 | -1; source: string; yours: boolean }
+interface Note { who: string; when: string; text: string }
+interface Route extends Line { approved: boolean; up: number; down: number; vote: 0 | 1 | -1; source: string; yours: boolean; by: string; when: string; comments: Note[] }
 
 const I = {
   home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
@@ -38,11 +41,48 @@ const VEHICLES = ['Bus', 'Micro', 'Tempo', 'Minibus'];
 const TILES = 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png';
 const ATTRIB = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, tiles by <a href="https://www.hotosm.org/" target="_blank" rel="noopener">HOT</a>';
 
-/** routes others added, waiting for votes: parts of the sample lines under other operators */
-const PENDING: { line: string; from: string; to: string; yatayat: string; vehicles: string[]; up: number; down: number }[] = [
-  { line: 'Ratnapark to Kalanki', from: 'Kalanki', to: 'Teku', yatayat: 'Swayambhu Yatayat', vehicles: ['Tempo'], up: 3, down: 1 },
-  { line: 'Ratnapark to Jorpati', from: 'Chabahil', to: 'Jorpati', yatayat: 'Boudha Yatayat', vehicles: ['Micro'], up: 1, down: 0 },
+/** the riders who added the sample routes and wrote on them */
+const RIDERS = ['Sita M.', 'Rojan K.', 'Anisha T.', 'Kiran S.', 'Pooja R.', 'Suman B.', 'Nirajan P.', 'Asmita G.'];
+const DATES = ['4 Feb 2023', '9 Feb 2023', '12 Feb 2023', '15 Feb 2023', '19 Feb 2023', '21 Feb 2023', '26 Feb 2023', '2 Mar 2023', '6 Mar 2023', '11 Mar 2023'];
+
+/** routes riders added that are waiting for votes: parts of the sample lines, under other operators */
+const PENDING: { line: string; from: string; to: string; yatayat: string; vehicles: string[]; up: number; down: number; by: string; when: string; source: string }[] = [
+  { line: 'Ratnapark to Kalanki', from: 'Kalanki', to: 'Teku', yatayat: 'Swayambhu Yatayat', vehicles: ['Tempo'], up: 4, down: 1, by: 'Rojan K.', when: '18 Mar 2023', source: 'I take it to college' },
+  { line: 'Ring Road, north', from: 'Balaju', to: 'Basundhara', yatayat: 'Sajha Yatayat', vehicles: ['Bus'], up: 5, down: 0, by: 'Suman B.', when: '17 Mar 2023', source: 'Rode it last week' },
+  { line: 'Ratnapark to Koteshwor', from: 'Maitighar', to: 'Tinkune', yatayat: 'Safa Tempo', vehicles: ['Tempo'], up: 6, down: 2, by: 'Nirajan P.', when: '16 Mar 2023', source: 'Every day to work' },
+  { line: 'Lagankhel to Jamal', from: 'Jawalakhel', to: 'Kupondole', yatayat: 'Lalitpur Yatayat', vehicles: ['Micro'], up: 1, down: 3, by: 'Pooja R.', when: '14 Mar 2023', source: 'A friend told me' },
+  { line: 'Ratnapark to Jorpati', from: 'Chabahil', to: 'Jorpati', yatayat: 'Boudha Yatayat', vehicles: ['Micro'], up: 2, down: 0, by: 'Asmita G.', when: '13 Mar 2023', source: 'I live near Boudha' },
 ];
+
+/** what riders wrote under the routes */
+const COMMENTS: Record<string, [string, string, string][]> = {
+  'Kalanki to Teku': [['Sita M.', '19 Mar 2023', 'Took this tempo yesterday. It does stop at Kalimati.'], ['Anisha T.', '19 Mar 2023', 'Last one leaves Kalanki around 7 pm.']],
+  'Balaju to Basundhara': [['Kiran S.', '18 Mar 2023', 'Same Sajha bus as the Ring Road one, you can get off at Basundhara.']],
+  'Maitighar to Tinkune': [['Rojan K.', '17 Mar 2023', 'The electric tempos are quiet, but the queue at Maitighar is long at 9.'], ['Pooja R.', '17 Mar 2023', 'It goes on to Koteshwor too.']],
+  'Jawalakhel to Kupondole': [['Suman B.', '15 Mar 2023', 'This micro turns at Pulchowk now. It no longer reaches Kupondole.'], ['Asmita G.', '15 Mar 2023', 'Same for me. Downvoted.']],
+  'Chabahil to Jorpati': [['Nirajan P.', '14 Mar 2023', 'Fills up at Boudha on Saturdays.']],
+  'Ring Road, north': [['Pooja R.', '1 Mar 2023', 'In the morning a bus comes every ten minutes or so.'], ['Kiran S.', '3 Mar 2023', 'Packed near Chabahil after 5 pm.']],
+  'Lagankhel to Jamal': [['Sita M.', '22 Feb 2023', 'Tell the conductor Jamal. Some buses end at Ratnapark.']],
+  'Ratnapark to Kalanki': [['Anisha T.', '27 Feb 2023', 'Slow at Kalimati, the vegetable market traffic.']],
+  'Ratnapark to Budhanilkantha': [['Asmita G.', '8 Mar 2023', 'Micros leave Ratnapark when they are full.']],
+};
+const notes = (name: string): Note[] => (COMMENTS[name] ?? []).map(([who, when, text]) => ({ who, when, text }));
+
+/** the walkthrough: find a bus, then vote on a route a rider added */
+interface Step { cap: string; target?: string; type?: ['start' | 'end', string]; wait?: number; end?: boolean }
+const TEKU = 'Kalanki to Teku';
+const STEPS: Step[] = [
+  { cap: 'Find a bus from Kalanki to Chabahil. Tap "Starting point".', target: '[data-search=start] .mg-search', type: ['start', 'Kalanki'] },
+  { cap: 'Now tap "Destination".', target: '[data-search=end] .mg-search', type: ['end', 'Chabahil'] },
+  { cap: 'Tap "Find Routes".', target: '[data-act=find]' },
+  { cap: 'Marga lists every way to get there. Tap the first one.', target: '.mg-sheet [data-trip="0"]', wait: 400 },
+  { cap: 'One bus on the Ring Road, with its distance and fare. Riders add routes like this one: tap "All Routes".', target: '[data-tabto=review]', wait: 1400 },
+  { cap: `Routes riders added wait for votes. Open "${TEKU}".`, target: `[data-route-name="${TEKU}"]` },
+  { cap: 'Two riders say this tempo runs. Upvote it if you agree.', target: '[data-vote="1"]', wait: 500 },
+  { cap: 'That is Marga. Look around: add a route you know on "Add Routes", or leave a comment.', end: true },
+];
+const EXPLORE = 'Exploring Marga. Every tab works. "Start again" brings back the walkthrough.';
+const IDLE = 4000, HOLD = 9000;
 
 function haversine(a: [number, number], b: [number, number]) {
   const R = 6371000, r = Math.PI / 180, dLat = (b[0] - a[0]) * r, dLng = (b[1] - a[1]) * r;
@@ -51,16 +91,23 @@ function haversine(a: [number, number], b: [number, number]) {
 }
 
 export function mountMarga(host: HTMLElement): Marga {
+  let cur: Marga;
+  const again = (touched: boolean) => { cur.destroy(); cur = build(host, again, touched); };
+  cur = build(host, again, false);
+  return { pause: () => cur.pause(), resume: () => cur.resume(), destroy: () => cur.destroy() };
+}
+
+function build(host: HTMLElement, again: (touched: boolean) => void, wasTouched: boolean): Marga {
   const STOPS: Record<string, [number, number]> = { ...NETWORK.stops };
   const names = Object.keys(STOPS).sort();
   // the lines in the sample network count as approved, with some votes on them already
-  const routes: Route[] = NETWORK.routes.map((r, i) => ({ ...r, yatayat: [r.yatayat], approved: true, up: 9 + ((i * 7) % 23), down: (i * 3) % 4, vote: 0, source: 'Rode it', yours: false }));
+  const routes: Route[] = NETWORK.routes.map((r, i) => ({ ...r, yatayat: [r.yatayat], approved: true, up: 9 + ((i * 7) % 23), down: (i * 3) % 4, vote: 0, source: 'Rode it', yours: false, by: RIDERS[i % RIDERS.length]!, when: DATES[i]!, comments: notes(r.name) }));
   for (const p of PENDING) {
     const base = NETWORK.routes.find((r) => r.name === p.line)!, i = base.stops.indexOf(p.from), j = base.stops.indexOf(p.to);
     const fwd = i < j, [a, b] = fwd ? [i, j] : [j, i];
     const legs = base.legs.slice(a, b), meters = base.meters.slice(a, b);
     routes.push({ name: `${p.from} to ${p.to}`, yatayat: [p.yatayat], vehicles: p.vehicles, stops: rideStops([{ ...base, yatayat: [] }], { line: 0, from: i, to: j }),
-      legs: fwd ? legs : legs.reverse().map((l) => [...l].reverse()), meters: fwd ? meters : meters.reverse(), approved: false, up: p.up, down: p.down, vote: 0, source: 'Rode it', yours: false });
+      legs: fwd ? legs : legs.reverse().map((l) => [...l].reverse()), meters: fwd ? meters : meters.reverse(), approved: false, up: p.up, down: p.down, vote: 0, source: p.source, yours: false, by: p.by, when: p.when, comments: notes(`${p.from} to ${p.to}`) });
   }
 
   host.innerHTML = `<div class="mg">
@@ -104,7 +151,7 @@ export function mountMarga(host: HTMLElement): Marga {
         <div class="mg-profile">
           <div class="mg-avatar" aria-hidden="true">G</div><h2>Guest</h2>
           <p>Accounts lived on Marga's server. In this preview, what you add and vote on stays until you close the window.</p>
-          <div class="mg-stats"><div><b data-stat="added">0</b><span>routes added</span></div><div><b data-stat="votes">0</b><span>votes</span></div></div>
+          <div class="mg-stats"><div><b data-stat="added">0</b><span>routes added</span></div><div><b data-stat="votes">0</b><span>votes</span></div><div><b data-stat="notes">0</b><span>comments</span></div></div>
           <button type="button" class="mg-btn" data-act="tutorial">Show tutorial</button>
         </div>
       </section>
@@ -129,12 +176,13 @@ export function mountMarga(host: HTMLElement): Marga {
       <div class="mg-pager">${[0, 1, 2, 3].map((i) => `<button type="button" data-slide="${i}" aria-label="Slide ${i + 1}"></button>`).join('')}</div>
     </div>
     <div class="mg-toast" hidden role="status"><span></span></div>
-    <nav class="mg-tabs" aria-label="Tabs">
+    <div class="mg-tabsfoot"><nav class="mg-tabs" aria-label="Tabs">
       <button type="button" data-tabto="home" aria-current="page">${svg('home')}Home</button>
       <button type="button" data-tabto="add">${svg('add')}Add Routes</button>
       <button type="button" data-tabto="review">${svg('ribbon')}All Routes</button>
       <button type="button" data-tabto="profile">${svg('person')}Profile</button>
     </nav>
+    <div class="mg-foot"><p class="mg-cap" aria-live="polite"></p><button type="button" class="mg-again">Start again</button></div></div>
   </div>`;
 
   const root = host.firstElementChild as HTMLElement;
@@ -317,7 +365,7 @@ export function mountMarga(host: HTMLElement): Marga {
     const other = String(f.get('otherveh') ?? '').trim(); if (f.get('other') && other) vehicles.push(other);
     const stops = added.map((s) => s.name);
     for (const s of added) if (!STOPS[s.name]) STOPS[s.name] = s.at;
-    routes.push({ name, yatayat: yatayat.length ? [...yatayat] : ['Not given'], vehicles: vehicles.length ? vehicles : ['Not given'], stops, legs: added.slice(1).map((s, i) => [added[i]!.at, s.at]), meters: added.slice(1).map((s, i) => haversine(added[i]!.at, s.at) * 1.25), approved: false, up: 0, down: 0, vote: 0, source: String(f.get('source') ?? '').trim() || 'Not given', yours: true });
+    routes.push({ name, yatayat: yatayat.length ? [...yatayat] : ['Not given'], vehicles: vehicles.length ? vehicles : ['Not given'], stops, legs: added.slice(1).map((s, i) => [added[i]!.at, s.at]), meters: added.slice(1).map((s, i) => haversine(added[i]!.at, s.at) * 1.25), approved: false, up: 0, down: 0, vote: 0, source: String(f.get('source') ?? '').trim() || 'Not given', yours: true, by: 'You', when: 'Today', comments: [] });
     $('.mg-modal').hidden = true; clearStops(); stats();
     toast('Route added. It shows under Pending until others vote on it.', ['View', () => { seg = 'pending'; go('review'); }]);
   }
@@ -327,9 +375,9 @@ export function mountMarga(host: HTMLElement): Marga {
   function renderList() {
     $$('[data-seg]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.seg === seg)));
     const q = filter.toLowerCase();
-    const shown = routes.map((r, i) => [r, i] as const).filter(([r]) => (seg === 'all' || (seg === 'approved') === r.approved) && (!q || r.name.toLowerCase().includes(q) || r.stops.some((s) => s.toLowerCase().includes(q))));
-    $('.mg-list').innerHTML = shown.length ? shown.map(([r, i]) => `<button type="button" class="mg-card" data-route="${i}">
-      <h4>${esc(r.name)}</h4>
+    const shown = routes.map((r, i) => [r, i] as const).sort(([a], [b]) => Number(a.approved) - Number(b.approved)).filter(([r]) => (seg === 'all' || (seg === 'approved') === r.approved) && (!q || r.name.toLowerCase().includes(q) || r.stops.some((s) => s.toLowerCase().includes(q))));
+    $('.mg-list').innerHTML = shown.length ? shown.map(([r, i]) => `<button type="button" class="mg-card" data-route="${i}" data-route-name="${esc(r.name)}">
+      <h4>${esc(r.name)}</h4><p class="mg-by">Added by ${esc(r.by)} · ${esc(r.when)}${r.comments.length ? ` · ${r.comments.length} ${r.comments.length === 1 ? 'comment' : 'comments'}` : ''}</p>
       <div class="mg-meta">${r.approved ? '<span class="mg-chip ok">Approved</span>' : '<span class="mg-chip wait">Pending</span>'}${r.yours ? '<span class="mg-chip you">Yours</span>' : ''}<span>${r.stops.length} stops · ${esc(r.vehicles.join(', '))}</span>
       <span class="mg-votes" aria-label="${r.up} upvotes, ${r.down} downvotes"><span>▲ ${r.up}</span><span>▼ ${r.down}</span></span></div>
     </button>`).join('') : '<p class="mg-empty">No routes match.</p>';
@@ -340,14 +388,18 @@ export function mountMarga(host: HTMLElement): Marga {
     const r = routes[i]!, m = r.meters.reduce((s, x) => s + x, 0);
     $('.mg-detail .mg-scroll').innerHTML = `<div class="mg-card">
       <h4 style="font-size:19px">${esc(r.name)}</h4>
-      <div class="mg-meta">${r.approved ? '<span class="mg-chip ok">Approved</span>' : '<span class="mg-chip wait">Pending</span>'}</div>
+      <div class="mg-meta">${r.approved ? '<span class="mg-chip ok">Approved</span>' : '<span class="mg-chip wait">Pending</span>'}<span>Added by ${esc(r.by)} · ${esc(r.when)}</span></div>
       <div class="mg-mini"></div>
       <ul class="mg-items"><li>Available Yatayat: ${esc(r.yatayat.join(', '))}</li><li>Vehicle type: ${esc(r.vehicles.join(', '))}</li><li>Estimated Distance: ${(m / 1000).toFixed(2)} km</li><li>Estimated Fare: Rs ${fare(m / 1000)}</li><li>Source of information: ${esc(r.source)}</li></ul>
       <p style="margin:14px 0 0"><strong>The intermediate stops are:</strong></p>
       <ol class="mg-stops">${r.stops.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
       <em class="mg-note">* The distance and bus fare are estimated quantity and may not be accurate.</em>
       <div class="mg-vote"><button type="button" data-vote="1" aria-pressed="${r.vote === 1}">${svg('up')}UPVOTE <span>${r.up}</span></button><button type="button" data-vote="-1" aria-pressed="${r.vote === -1}">${svg('down')}DOWNVOTE <span>${r.down}</span></button></div>
+      <h5 class="mg-ch">Comments</h5>
+      <ul class="mg-comments"></ul>
+      <form class="mg-say" autocomplete="off"><input name="say" placeholder="Add a comment" aria-label="Add a comment" maxlength="280"><button type="submit" class="mg-btn flat">Post</button></form>
     </div>`;
+    renderNotes();
     go('detail');
     mini?.remove();
     const el = $('.mg-mini');
@@ -360,6 +412,16 @@ export function mountMarga(host: HTMLElement): Marga {
     mini.fitBounds(L.latLngBounds(shape).pad(0.12));
     requestAnimationFrame(() => mini?.invalidateSize());
   }
+  function renderNotes() {
+    const r = routes[detailOf]!, ul = $('.mg-comments');
+    ul.innerHTML = r.comments.length ? r.comments.map((n) => `<li><b>${esc(n.who)}</b> <span>${esc(n.when)}</span><p>${esc(n.text)}</p></li>`).join('') : '<li class="none">No comments yet.</li>';
+  }
+  function say(form: HTMLFormElement) {
+    const inp = $<HTMLInputElement>('input', form), text = inp.value.trim();
+    if (!text) return;
+    routes[detailOf]!.comments.push({ who: 'You', when: 'Just now', text });
+    inp.value = ''; renderNotes(); stats();
+  }
   function vote(v: 1 | -1) {
     const r = routes[detailOf]!;
     if (r.vote === 1) r.up--; if (r.vote === -1) r.down--;
@@ -371,6 +433,7 @@ export function mountMarga(host: HTMLElement): Marga {
   function stats() {
     $('[data-stat="added"]').textContent = String(routes.filter((r) => r.yours).length);
     $('[data-stat="votes"]').textContent = String(routes.filter((r) => r.vote !== 0).length);
+    $('[data-stat="notes"]').textContent = String(routes.reduce((s, r) => s + r.comments.filter((n) => n.who === 'You').length, 0));
   }
 
   /* ---- tabs ---- */
@@ -393,7 +456,57 @@ export function mountMarga(host: HTMLElement): Marga {
   const showTut = () => { $('.mg-tut').hidden = false; slides.scrollLeft = 0; onSlides(); };
   const endTut = () => { $('.mg-tut').hidden = true; };
 
+  /* ---- the walkthrough ---- */
+  const cap = $('.mg-cap');
+  let step = -1, guided = true, touched = wasTouched, idle = 0;
+  const clearTargets = () => $$('[data-target]').forEach((e) => e.removeAttribute('data-target'));
+  const arm = (fn: () => void, ms: number) => { clearTimeout(idle); timers.delete(idle); if (!paused && !document.hidden) idle = later(fn, ms); };
+  let paused = false;
+  function aim() {
+    clearTargets();
+    const s = STEPS[step]!;
+    cap.textContent = s.cap;
+    if (s.end) { guided = false; if (!touched) arm(() => again(false), HOLD); return; }
+    const el = root.querySelector<HTMLElement>(s.target!);
+    if (!el) { arm(aim, 400); return; }       // not drawn yet
+    el.setAttribute('data-target', '');
+    if (el.closest('.mg-list, .mg-scroll')) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    arm(() => { const t = root.querySelector<HTMLElement>('[data-target]'); if (t) t.click(); }, IDLE);
+  }
+  function next() { step++; const w = STEPS[step]?.wait ?? 250; later(aim, w); }
+  function typeIn(which: 'start' | 'end', text: string) {
+    const row = $(`[data-search="${which}"]`), inp = $<HTMLInputElement>('input', row);
+    clearTargets(); clearTimeout(idle);
+    inp.value = '';
+    [...text].forEach((_, i) => later(() => { inp.value = text.slice(0, i + 1); inp.dispatchEvent(new Event('input', { bubbles: true })); }, 70 * (i + 1)));
+    later(() => { $('.mg-results', row).hidden = true; choose(which, text); next(); }, 70 * text.length + 450);
+  }
+  function explore() {
+    if (!guided) return;
+    guided = false; clearTargets(); clearTimeout(idle);
+    cap.textContent = EXPLORE;
+  }
+  // runs before the app's own handlers: the walkthrough's taps go through, anything else ends it
+  root.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('.mg-foot')) return;
+    if (e.isTrusted) touched = true;
+    if (!guided) return;
+    const tg = t.closest<HTMLElement>('[data-target]');
+    if (tg) {
+      const s = STEPS[step]!;
+      if (s.type) { e.preventDefault(); e.stopPropagation(); typeIn(...s.type); return; }
+      clearTargets(); later(next, 0); return;
+    }
+    if (t.closest('button, input, a, label, [data-route], .leaflet-interactive, .mg-search')) explore();
+  }, true);
+  root.addEventListener('pointerdown', () => { if (guided && root.querySelector('[data-target]')) arm(() => { const x = root.querySelector<HTMLElement>('[data-target]'); if (x) x.click(); }, IDLE); });
+  $('.mg-again').addEventListener('click', () => again(true));
+  const onVis = () => { if (document.hidden) clearTimeout(idle); else if (guided && !paused) aim(); };
+  document.addEventListener('visibilitychange', onVis);
+
   /* ---- input ---- */
+  root.addEventListener('submit', (e) => { const f = (e.target as HTMLElement).closest<HTMLFormElement>('.mg-say'); if (f) { e.preventDefault(); say(f); } });
   root.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     const tb = t.closest<HTMLElement>('[data-tabto]'); if (tb) { closeSheet(); go(tb.dataset.tabto!); return; }
@@ -432,7 +545,7 @@ export function mountMarga(host: HTMLElement): Marga {
   root.addEventListener('keydown', (e) => {
     const t = e.target as HTMLElement;
     if (t.matches('.mg-form input[name=yatayat]') && e.key === 'Enter') { e.preventDefault(); addYatayat(); return; }
-    if (t.matches('.mg-form input') && e.key === 'Enter') { e.preventDefault(); confirmSave(); return; }
+    if (t.matches('.mg-form input') && !t.closest('.mg-say') && e.key === 'Enter') { e.preventDefault(); confirmSave(); return; }
     if (e.key === 'Escape') { if (!$('.mg-modal').hidden) $('.mg-modal').hidden = true; else if (!$('.mg-tut').hidden) endTut(); else if (tab === 'detail') go('review'); else closeSheet(); return; }
     // the add tab's shortcuts, as the app had them
     if (tab === 'add' && $('.mg-modal').hidden && (e.ctrlKey || e.metaKey) && !t.matches('input')) {
@@ -442,6 +555,10 @@ export function mountMarga(host: HTMLElement): Marga {
   root.tabIndex = -1;
 
   const ro = new ResizeObserver(() => { map.invalidateSize(); mini?.invalidateSize(); }); ro.observe(root);
-  go('home'); stats(); showTut();
-  return { destroy() { timers.forEach(clearTimeout); ro.disconnect(); mini?.remove(); map.remove(); host.innerHTML = ''; } };
+  go('home'); stats(); next();
+  return {
+    pause() { paused = true; clearTimeout(idle); },
+    resume() { if (!paused) return; paused = false; if (guided) aim(); },
+    destroy() { timers.forEach(clearTimeout); ro.disconnect(); document.removeEventListener('visibilitychange', onVis); mini?.remove(); map.remove(); host.innerHTML = ''; },
+  };
 }

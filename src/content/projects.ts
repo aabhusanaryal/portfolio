@@ -58,9 +58,11 @@ what it does
 
 this folder
 -----------
-marga.exe is the app, ported to the browser. the real app talked to a
-server; this one runs on a sample network of real places in the valley.
-its lines, operators and fares are examples, not a timetable.
+marga.exe is the app, ported to the browser. it opens on a short
+walkthrough: find a bus, then vote on a route a rider added. the real
+app talked to a server; this one runs on a sample network of real
+places in the valley. its lines, operators, riders and comments are
+examples, not a timetable.
 
 built with
 ----------
@@ -74,7 +76,7 @@ export const margaShots = [
   ['shot-1', 'find a route.png', 'the ways to get from kalanki to chabahil.'],
   ['shot-2', 'the route.png', 'one bus on the ring road, with its distance and fare.'],
   ['shot-3', 'add a route.png', 'adding a route by tapping its stops on the map.'],
-  ['shot-4', 'review.png', 'a route someone added, waiting for votes.'],
+  ['shot-4', 'review.png', 'a route a rider added, with its votes and comments.'],
 ] as const;
 
 export const kshetraReadme = `kshetra
