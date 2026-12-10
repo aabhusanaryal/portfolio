@@ -46,7 +46,11 @@
 
 /* the paper bill */
 .kh-bill, .kh-paper { padding: 16px 14px 14px; background: #fdfcf7; color: #262320; font: 11.5px/1.55 'IBM Plex Mono', 'Courier New', monospace; box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
-.kh-bill { position: absolute; left: 470px; top: 170px; width: 270px; transform: rotate(4deg); transition: transform 300ms var(--kh-ease), opacity 200ms ease; }
+.kh-bill { position: absolute; left: 470px; top: 170px; width: 270px; opacity: 0; transform: translateX(60px) rotate(8deg); pointer-events: none; transition: transform 420ms var(--kh-ease), opacity 260ms ease; }
+/* the bill comes onto the desk once the bank message is opened, and goes when the split moves past it */
+.kh[data-bill] .kh-bill { opacity: 1; transform: rotate(4deg); }
+.kh-phone { transition: transform 420ms var(--kh-ease); }
+.kh[data-frame]:not([data-bill]) .kh-phone { transform: translateX(153px); }
 .kb-head { display: flex; flex-direction: column; align-items: center; margin-bottom: 10px; text-align: center; } .kb-head b { font-size: 13px; letter-spacing: 1px; }
 .kb-l { display: flex; justify-content: space-between; gap: 10px; padding: 0 3px; border: 1px solid transparent; transition: border-color 80ms ease, background-color 80ms ease; }
 .kb-l span:first-child { min-width: 0; }
@@ -89,7 +93,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .kh [data-target]::after { animation: none; opacity: .9; }
-  .kh-bill, .kh-dots button::before { transition: none; }
+  .kh-bill, .kh-phone, .kh-dots button::before { transition: none; }
 }
 
 /* screenshots for the projects folder: no pulse, square corners */

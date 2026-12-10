@@ -13,7 +13,7 @@ const who = (p: Person) => (p === 'you' ? 'You' : p);
 
 const I = {
   chev: '<svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
-  back: '<span class="round" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>',
+  back: '<button type="button" class="round" aria-label="Back" data-back><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>',
   tick: '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',
   x: '<svg viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   food: '<span class="cat" role="img" aria-label="Food"><svg viewBox="0 0 24 24"><path d="M6 3v7a2 2 0 004 0V3M8 12v9M17 3c-2 1.5-3 4-3 8h3V3zM17 11v10"/></svg></span>',
@@ -25,49 +25,38 @@ const I = {
 const bar = (step: string) => `<div class="bar">${I.back}<span class="step">${step}</span></div>`;
 const phone = (name: string, inner: string, outside = '') => `<div class="phone s-${name}"><div class="scroll">${inner}</div>${outside}</div>`;
 
-function nav(on: 'home' | 'people', live: boolean) {
-  const item = (k: string, label: string, path: string) =>
-    `<button type="button" ${live && (k === 'home' || k === 'people') ? `data-nav="${k}"` : 'tabindex="-1"'} aria-current="${k === on ? 'page' : 'false'}"><svg viewBox="0 0 24 24"><path d="${path}"/></svg>${label}</button>`;
-  return `<nav class="nav">${item('home', 'Home', 'M4 11l8-7 8 7v9h-5v-6H9v6H4z')}${item('activity', 'Activity', 'M7 4h10v16l-5-3-5 3z')}${item('people', 'People', 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M17 11a2.5 2.5 0 1 0 0-5M21 19c0-2-1.500-4-4-4.500')}${item('money', 'Money', 'M4 7h16v12H4zM4 11h16M15 15h2')}</nav>`;
+function nav(on: 'home' | 'people') {
+  const item = (go: string, label: string, path: string, here: boolean) =>
+    `<button type="button" data-go="${go}" aria-current="${here ? 'page' : 'false'}"><svg viewBox="0 0 24 24"><path d="${path}"/></svg>${label}</button>`;
+  return `<nav class="nav">${item('Main', 'Home', 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', on === 'home')}${item('Activity', 'Activity', 'M7 4h10v16l-5-3-5 3z', false)}${item('People', 'People', 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3 3-5 6-5s6 2 6 5M17 11a2.5 2.5 0 1 0 0-5M21 19c0-2-1.500-4-4-4.500', on === 'people')}${item('Money', 'Money', 'M4 7h16v12H4zM4 11h16M15 15h2', false)}</nav>`;
 }
 
 /* ---- Home: before the bill, and after (only your share is counted) ---- */
 const BUDGET_LEFT = 1845000, DAYS_LEFT = 12;
 const CHART = [18, 30, 12, 44, 24, 16, 38, 22, 56, 28, 18, 34, 48, 40, 26, 14, 36, 44];
-export function home(share: number | null, navLive: boolean) {
+export function home(share: number | null) {
   const left = BUDGET_LEFT - (share ?? 0);
   const bars = CHART.map((h, i) => `<i style="height:${i === CHART.length - 1 && share ? h + 14 : h}px"${i === CHART.length - 1 ? ' class="now"' : ''}></i>`).join('') + '<i class="left"></i>'.repeat(12);
   const today = [
-    share ? `<div class="line two">${I.food}<span><b>${esc(BILL.shop)}</b><span class="dim">Your share of ${rs(TOTAL)}</span></span><b>${rs(share)}</b></div>` : '',
-    `<div class="line two">${I.ride}<span><b>Pathao</b></span><b>Rs 240.00</b></div>`,
-    `<div class="line two">${I.person}<span><b>Aditya</b><span class="dim">Paid you back</span></span><b class="in">+ Rs 800.00</b></div>`,
+    share ? `<button type="button" class="line two" data-go="Classify">${I.food}<span><b>${esc(BILL.shop)}</b><span class="dim">Your share of ${rs(TOTAL)}</span></span><b>${rs(share)}</b></button>` : '',
+    `<button type="button" class="line two" data-go="Activity">${I.ride}<span><b>Pathao</b></span><b>Rs 240.00</b></button>`,
+    `<button type="button" class="line two" data-go="Person:Aditya">${I.person}<span><b>Aditya</b><span class="dim">Paid you back</span></span><b class="in">+ Rs 800.00</b></button>`,
   ].join('');
-  return phone('Main', `<div class="bar"><h1>Mangsir</h1><span class="round" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span></div>
-    <div class="block"><div class="lbl">CAN STILL SPEND</div><div class="amt big">${big(left)}</div><div class="meta">${DAYS_LEFT} days left · Rs ${npr(Math.floor(left / DAYS_LEFT / 100) * 100).split('.')[0]} a day</div><div class="chart" role="img" aria-label="Spending per day this month">${bars}</div></div>
-    ${share ? '' : `<div class="need"><span><b>1</b> need you</span>${I.chev}</div>`}
-    <div class="card"><div class="line">In accounts<span class="val">Rs 38,205.60</span>${I.chev}</div><div class="line">Rent in 3 days<span class="val">Rs 15,000.00</span>${I.chev}</div></div>
-    <div class="sub pad">Today</div><div class="card">${today}</div>${nav('home', navLive)}`);
+  return phone('Main', `<div class="bar"><h1>Mangsir</h1><button type="button" class="round" aria-label="Settings" data-go="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button></div>
+    <button type="button" class="block" data-go="Budgets" style="text-align:left;width:100%"><div class="lbl">CAN STILL SPEND</div><div class="amt big">${big(left)}</div><div class="meta">${DAYS_LEFT} days left · Rs ${npr(Math.floor(left / DAYS_LEFT / 100) * 100).split('.')[0]} a day</div><div class="chart" role="img" aria-label="Spending per day this month">${bars}</div></button>
+    ${share ? '' : `<button type="button" class="need" data-go="NeedsYou"><span><b>1</b> need you</span>${I.chev}</button>`}
+    <div class="card"><button type="button" class="line" data-go="Money">In accounts<span class="val">Rs 38,205.60</span>${I.chev}</button><button type="button" class="line" data-go="Scheduled">Rent in 3 days<span class="val">Rs 15,000.00</span>${I.chev}</button></div>
+    <div class="sub pad">Today</div><div class="card">${today}</div>${nav('home')}`);
 }
 
 /** the bank's message, dropping in over Home */
 export const notification = () => `<button type="button" class="kh-notif" data-k="notif"><span class="kh-nicon" aria-hidden="true">kh</span><span><b>${esc(SMS.sender)} <small>now</small></b><span>${esc(SMS.text)}</span></span></button>`;
 
-/* ---- the payment, read from the message; "With people" opens the sheet with Split by receipt ---- */
-export function payment() {
-  return phone('Classify', `<div class="bar">${I.back}</div>
-    <div class="block"><div class="lbl">MONEY OUT</div><div class="who">${esc(BILL.shop)}</div><div class="amt">${big(TOTAL)}</div><div class="meta">${esc(SMS.sender)} · Today 20:14</div></div>
-    <div class="card"><div class="line">Type<span class="val">Spending</span>${I.chev}</div><div class="line">Category<span class="val">Food</span>${I.chev}</div><div class="line">Paid via<span class="val">Debit card</span>${I.chev}</div></div>
-    <div class="card"><button type="button" class="line" data-k="people">With people<span class="val">Just me</span>${I.chev}</button><div class="line">Note<span class="val dim">Add</span></div><div class="line">More${I.chev}</div></div>`,
-  `<div class="scrim"></div><div class="sheet" role="dialog" aria-label="With people"><div class="grab"></div><h3>With people</h3><div class="list">
-    <div class="line">Prabigya, Nisan<span class="dim">last time</span></div><div class="line">Add a person${I.chev}</div>
-    <button type="button" class="line" data-k="split">Split by receipt${I.chev}</button><div class="line">Just me</div></div></div>`);
-}
-
 const ART_BILL = '<path class="p" d="M62 14h76v112l-9.5-7-9.5 7-9.5-7-9.5 7-9.5-7-9.5 7-9.5-7-9.5 7z"/><path class="l" d="M74 36h34M74 52h40M74 68h28M74 84h36"/><path class="k" d="M122 36h6M122 52h6M122 68h6M122 84h6"/>';
 export function addBill() {
   return phone('SplitStart', `${bar('1 of 5')}<h1 class="h1">Add the bill</h1><div class="dim" style="margin-top:-6px">${esc(BILL.shop)} · ${rs(TOTAL)}</div>
     <div class="art" style="height:230px"><svg class="pic" viewBox="0 0 200 150" role="img" aria-label="Bill shared between people"><g transform="rotate(-6 100 75)">${ART_BILL}<path class="k" d="M74 102h54"/></g><circle class="a a1" cx="136" cy="112" r="15"/><circle class="a a2" cx="156" cy="112" r="15"/><circle class="a a3" cx="176" cy="112" r="15"/></svg></div>
-    <button type="button" class="main push" data-k="photo">${I.camera}Take photo</button><span class="second">Choose photo</span><span class="textlink">Type items instead</span>`);
+    <button type="button" class="main push" data-k="photo">${I.camera}Take photo</button><button type="button" class="second">Choose photo</button><button type="button" class="textlink">Type items instead</button>`);
 }
 
 /** the phone's camera, pointed at the paper bill */
@@ -80,7 +69,7 @@ export function reading() {
   return phone('SplitReading', `${bar('1 of 5')}<h1 class="h1">Reading</h1>
     <div class="art" style="height:190px"><svg class="pic" viewBox="0 0 200 150" role="img" aria-label="Reading the bill">${ART_BILL}<path class="scan" d="M52 24h96"/></svg></div>
     <div class="card"><div class="line" data-r="0">Text<span class="val"><i class="spin"></i></span></div><div class="line wait" data-r="1">Items and prices<span class="val"></span></div><div class="line wait" data-r="2">VAT and service charge<span class="val"></span></div></div>
-    <span class="textlink push">Cancel</span>`);
+    <button type="button" class="textlink push" data-back>Cancel</button>`);
 }
 export const readTick = `<svg viewBox="0 0 24 24" style="color:var(--green);stroke-width:3"><path d="M5 12l5 5 9-10"/></svg>`;
 
@@ -100,7 +89,7 @@ export function whoWasThere() {
     : `<span class="pill" aria-pressed="true" style="display:flex;align-items:center;gap:6px">${p}${I.x}</span>`;
   return phone('SplitPeople', `${bar('3 of 5')}<h1 class="h1">Who was there?</h1><div class="pills">${PEOPLE.map(pill).join('')}</div>
     <div class="input search kh-ph">Add a person</div><div class="count"><b>${PEOPLE.length}</b> people</div>
-    <span class="main push">${I.mic}Say who had what</span><button type="button" class="second" data-k="byhand">Tick by hand</button>`);
+    <button type="button" class="main push">${I.mic}Say who had what</button><button type="button" class="second" data-k="byhand">Tick by hand</button>`);
 }
 
 /** who had what, one person at a time. The demo opens on Nisan, with the three before him done. */
@@ -114,7 +103,7 @@ export function assign(person: Person, had: Record<string, readonly Person[]>, g
     return `<button type="button" class="line" data-line="${l.id}" aria-pressed="${on}" tabindex="-1"><span class="check">${I.tick}</span>${esc(l.name)}${right}</button>`;
   }).join('');
   return phone('SplitAssign', `${bar(`4 of 5 · ${who(person)}`)}<div class="who5">${heads}</div><h1 class="h1">${who(person)}</h1>
-    <div class="head"><span class="count"><b>${mine}</b> of ${BILL.lines.length}</span><span class="link">Clear</span></div>
+    <div class="head"><span class="count"><b>${mine}</b> of ${BILL.lines.length}</span><button type="button" class="link">Clear</button></div>
     <div class="card flush">${rows}</div><button type="button" class="main" data-k="confirm" disabled>Confirm · See shares</button>`);
 }
 
@@ -123,17 +112,17 @@ export function shares(share: Record<Person, number>, count: Record<Person, numb
   return phone('SplitResult', `${bar('5 of 5')}<div class="block"><div class="lbl">YOUR SHARE</div><div class="amt big">${big(share.you)}</div><div class="meta">${owed.length} others owe you ${rs(sum)}</div></div>
     <div class="card">${owed.map((p) => `<div class="line two kh-in"><span class="avatar">${p[0]}</span><span><b>${p}</b><span class="dim">${count[p]} items</span></span><b>${rs(share[p])}</b>${I.chev}</div>`).join('')}</div>
     <div class="notice good kh-in"><b>Adds up<span>${rs(TOTAL)}</span></b></div>
-    <button type="button" class="main push" data-k="save">Save</button><span class="textlink">By item</span>`);
+    <button type="button" class="main push" data-k="save">Save</button><button type="button" class="textlink">By item</button>`);
 }
 
 export function people(share: Record<Person, number>) {
   const owed = PEOPLE.filter((p) => p !== 'you'), sum = owed.reduce((n, p) => n + share[p], 0);
   const order = [...owed].sort((a, b) => share[b] - share[a]);
-  return phone('People', `<div class="bar"><h1>People</h1><span class="round" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div>
+  return phone('People', `<div class="bar"><h1>People</h1><span class="round" aria-hidden="true" style="visibility:hidden"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span></div>
     <div class="card"><div class="line">Owed to you<b>${rs(sum)}</b></div><div class="line">You owe<b>Rs 0.00</b></div></div>
     <div class="input search kh-ph">Search</div>
-    <div class="card">${order.map((p) => `<div class="line kh-in"><span class="avatar">${p[0]}</span><span><b>${p}</b><span class="dim" style="display:block;font-weight:400">owes you</span></span><b>${rs(share[p])}</b></div>`).join('')}</div>
-    <div class="card"><div class="line">Link money that came in${I.chev}</div></div>${nav('people', true)}`);
+    <div class="card">${order.map((p) => `<button type="button" class="line kh-in" data-go="Person:${p}"><span class="avatar">${p[0]}</span><span><b>${p}</b><span class="dim" style="display:block;font-weight:400">owes you</span></span><b>${rs(share[p])}</b></button>`).join('')}</div>
+    <div class="card"><button type="button" class="line" data-go="Reconcile">Link money that came in${I.chev}</button></div>${nav('people')}`);
 }
 
 /** the paper bill: on the desk beside the phone, and in the camera */
@@ -143,4 +132,13 @@ export function bill() {
     ${BILL.lines.map((l) => line(`${l.qty} × ${esc(l.name)}`, npr(linePaisa(l)), 'kb-item')).join('')}
     <div class="kb-rule"></div>${line('Subtotal', npr(subtotalPaisa(BILL)))}${line(`Service charge ${BILL.servicePct}%`, npr(servicePaisa(BILL)), 'kb-item')}${line(`VAT ${BILL.vatPct}%`, npr(vatPaisa(BILL)), 'kb-item')}
     <div class="kb-rule"></div>${line('<b>TOTAL NPR</b>', `<b>${npr(TOTAL)}</b>`, 'kb-item')}<div class="kb-foot">Thank you. Come again.</div>`;
+}
+
+/** a person's page: what they owe after the dinner, with the dinner on top of their history */
+export function person(design: string, name: string, owes: number, items: number) {
+  return design
+    .replace(/<span class="avatar">\w<\/span><h1 class="h1">Aditya<\/h1>/, `<span class="avatar">${name[0]}</span><h1 class="h1">${esc(name)}</h1>`)
+    .replace('ADITYA OWES YOU', `${esc(name.toUpperCase())} OWES YOU`)
+    .replace('Rs 1,164<small>.50</small>', big(owes))
+    .replace('<b>Apricus Cafe</b><span class="dim">Today · 5 items</span></span><b class="">Rs 1,164.50</b>', `<b>${esc(BILL.shop)}</b><span class="dim">Today · ${items} items</span></span><b class="">${rs(owes)}</b>`);
 }
